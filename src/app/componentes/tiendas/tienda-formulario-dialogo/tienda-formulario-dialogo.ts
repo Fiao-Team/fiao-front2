@@ -25,7 +25,8 @@ export function generarContrasenaTemporal(): string {
   const minus = 'abcdefghjkmnpqrstuvwxyz';
   const nums = '23456789';
   const todos = mayus + minus + nums;
-  const elegir = (pool: string) => pool[Math.floor(Math.random() * pool.length)];
+  // crypto.getRandomValues es el generador seguro del navegador (Math.random se puede predecir).
+  const elegir = (pool: string) => pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
   const caracteres = [elegir(mayus), elegir(minus), elegir(nums), elegir(mayus), elegir(minus), elegir(nums)];
   while (caracteres.length < 10) caracteres.push(elegir(todos));
   return caracteres.join('');
@@ -210,6 +211,9 @@ export class TiendaFormularioDialogo {
     const v = this.formulario.getRawValue();
     const base: TiendaActualizarEntrada = {
       nombre_comercial: v.nombre_comercial.trim(),
+      // El formulario no tiene este campo: al editar se reenvía el que ya tenía,
+      // porque el backend guarda vacío lo que no recibe.
+      razon_social: this.editando()?.razon_social ?? null,
       ruc: v.ruc.trim(),
       direccion: v.direccion.trim(),
       distrito: v.distrito.trim(),

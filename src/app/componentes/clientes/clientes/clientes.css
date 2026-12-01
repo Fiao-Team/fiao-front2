@@ -171,6 +171,11 @@
   color: #a86200;
 }
 
+.badge.en-mora {
+  background: #b42318;
+  color: #ffffff;
+}
+
 .badge.inactivo {
   background: #fdecec;
   color: #b42318;

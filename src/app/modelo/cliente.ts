@@ -80,7 +80,11 @@ export interface ClienteItem {
   tea_mora_porcentaje: string;
 
   estado: number;
+  /** La calcula el backend; EN_MORA = tiene un listado sin pagar después de su fecha de pago. */
+  situacion: SituacionCliente;
 }
+
+export type SituacionCliente = 'AL_DIA' | 'CON_DEUDA' | 'EN_MORA' | 'INACTIVO';
 
 /** Datos para previsualizar las TEA calculadas y contrastarlas con topes BCRP. */
 export interface VistaPreviaTasasEntrada {
@@ -111,6 +115,7 @@ export interface ClienteActualizarEntrada {
   nombres_apellidos: string;
   telefono: string;
   direccion: string;
+  email: string | null;
   moneda: Moneda;
   limite_credito: string;
   plazo_max_meses: number;
@@ -131,5 +136,4 @@ export interface ClienteActualizarEntrada {
 export interface ClienteCrearEntrada extends ClienteActualizarEntrada {
   username: string;
   password: string;
-  email?: string | null;
 }

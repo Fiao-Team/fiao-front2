@@ -34,6 +34,7 @@ const CLIENTES_MOCK: ClienteItem[] = [
     capitalizacion_mora: null,
     tea_mora_porcentaje: '5.0000000',
     estado: 1,
+    situacion: 'EN_MORA',
   },
   {
     cliente_id: 2,
@@ -62,6 +63,7 @@ const CLIENTES_MOCK: ClienteItem[] = [
     capitalizacion_mora: null,
     tea_mora_porcentaje: '5.0000000',
     estado: 0,
+    situacion: 'INACTIVO',
   },
 ];
 
@@ -105,6 +107,9 @@ describe('Clientes', () => {
     expect(el.textContent).toContain('S/ 500.00');
     expect(el.textContent).toContain('S/ 245.00');
     expect(el.textContent).toContain('US$ 300.00');
+    // La situación viene del backend: Rosa está en mora y Luis inactivo
+    expect(el.textContent).toContain('En mora');
+    expect(el.textContent).toContain('Inactivo');
     expect(el.querySelector('button[aria-label="Dar de baja Rosa Díaz"]')).toBeTruthy();
     expect(el.querySelector('button[aria-label="Reactivar Luis Ramos"]')).toBeTruthy();
   });

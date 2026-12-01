@@ -144,10 +144,17 @@ export class Clientes implements OnInit, OnDestroy {
     return Math.min(100, Math.round((usado / limite) * 100));
   }
 
-  /** Etiqueta de situación del cliente según estado y saldo deudor. */
-  protected situacion(c: ClienteItem): { texto: string; clase: 'al-dia' | 'con-deuda' | 'inactivo' } {
-    if (c.estado !== 1) return { texto: 'Inactivo', clase: 'inactivo' };
-    if (Number(c.saldo_deudor) > 0) return { texto: 'Con deuda', clase: 'con-deuda' };
-    return { texto: 'Al día', clase: 'al-dia' };
+  /** Etiqueta de la situación que calcula el backend (no se recalcula aquí). */
+  protected situacion(c: ClienteItem): { texto: string; clase: 'al-dia' | 'con-deuda' | 'en-mora' | 'inactivo' } {
+    switch (c.situacion) {
+      case 'INACTIVO':
+        return { texto: 'Inactivo', clase: 'inactivo' };
+      case 'EN_MORA':
+        return { texto: 'En mora', clase: 'en-mora' };
+      case 'CON_DEUDA':
+        return { texto: 'Con deuda', clase: 'con-deuda' };
+      default:
+        return { texto: 'Al día', clase: 'al-dia' };
+    }
   }
 }
