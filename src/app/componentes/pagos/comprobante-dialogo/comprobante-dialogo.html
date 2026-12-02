@@ -1,0 +1,29 @@
+<dialog #dialogo class="imprimible" (click)="$event.target === dialogo && cerrar()">
+  @if (comprobante(); as c) {
+    <div class="cabecera">
+      <h3>Comprobante de pago</h3>
+      <button type="button" class="btn-cerrar no-imprimir" aria-label="Cerrar comprobante" (click)="cerrar()">
+        <app-icono nombre="quitar" [tamano]="16" />
+      </button>
+    </div>
+
+    <div class="icono-ok"><app-icono nombre="check" [tamano]="26" /></div>
+    <p class="monto">{{ f.dinero(c.moneda, c.total) }}</p>
+    <p class="sub">Pago registrado para {{ c.cliente }} - {{ f.fecha(c.fecha_pago) }}</p>
+
+    <dl class="datos">
+      <div><dt>Tienda</dt><dd>{{ c.tienda }}</dd></div>
+      <div><dt>Listado del corte</dt><dd>{{ f.fecha(c.fecha_corte) }}</dd></div>
+      <div><dt>Moneda</dt><dd>{{ c.moneda === 'PEN' ? 'Soles' : 'Dólares' }}</dd></div>
+      <div><dt>Días de atraso</dt><dd>{{ c.dias_atraso }}</dd></div>
+    </dl>
+
+    <ol class="imputacion">
+      <li><span>1.° Mora</span><span>{{ f.dinero(c.moneda, c.mora) }}</span></li>
+      <li><span>2.° Interés</span><span>{{ f.dinero(c.moneda, c.interes) }}</span></li>
+      <li><span>3.° Capital</span><span>{{ f.dinero(c.moneda, c.capital) }}</span></li>
+    </ol>
+
+    <button type="button" class="btn btn-primario ancho no-imprimir" (click)="descargar()">Descargar PDF</button>
+  }
+</dialog>

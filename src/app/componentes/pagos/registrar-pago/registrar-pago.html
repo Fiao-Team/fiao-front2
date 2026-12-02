@@ -1,0 +1,104 @@
+<div class="encabezado-pagina">
+  <div>
+    <h1>Registrar pago</h1>
+    <p>Calcula y registra lo pagado por un cliente</p>
+  </div>
+  <app-como-usar titulo="Registrar pago" [pasos]="pasos" />
+</div>
+
+@if (error()) {
+  <div class="aviso aviso-error mensaje-pagina" role="alert">
+    <app-icono nombre="alerta" [tamano]="18" />
+    <span>{{ error() }}</span>
+  </div>
+}
+
+<div class="columnas">
+  <section class="tarjeta">
+    <div class="campo">
+      <label for="rp-cliente">
+        Cliente
+        <app-ayuda texto="Selecciona a la persona que realizará el pago." />
+      </label>
+      <select id="rp-cliente" [value]="clienteId() ?? ''" (change)="elegirCliente($any($event.target).value)">
+        <option value="">Elige un cliente</option>
+        @for (c of clientes(); track c.cliente_id) {
+          <option [value]="c.cliente_id">{{ c.nombres_apellidos }}</option>
+        }
+      </select>
+      @if (clientes().length === 0) {
+        <span class="nota-campo">No hay clientes con pagos pendientes.</span>
+      }
+    </div>
+
+    @if (pago(); as p) {
+      <div class="resumen">
+        <div class="fila"><strong>Listado del corte:</strong><strong>{{ f.fecha(p.fecha_corte) }}</strong></div>
+        <div class="fila"><strong>Fecha pactada:</strong><strong>{{ f.fecha(p.fecha_pago_pactada) }}</strong></div>
+        <div class="fila">
+          <strong>Fecha efectiva de pago:</strong>
+          <span class="fecha-sistema" title="Es la fecha del sistema">{{ f.fecha(p.fecha_pago_efectiva) }}</span>
+        </div>
+        @if (p.dias_atraso > 0) {
+          <p class="situacion atrasado">{{ p.dias_atraso }} {{ p.dias_atraso === 1 ? 'día' : 'días' }} de atraso</p>
+        } @else {
+          <p class="situacion al-dia">Al día</p>
+        }
+
+        <div class="lineas">
+          <div class="fila"><span>Capital</span><span>{{ f.dinero(p.moneda, p.capital) }}</span></div>
+          <div class="fila"><span>Interés compensatorio</span><span>{{ f.dinero(p.moneda, p.interes_compensatorio) }}</span></div>
+          <div class="fila" [class.rojo]="p.dias_atraso > 0">
+            <span>Interés por {{ p.dias_atraso }} días de atraso</span>
+            <span>{{ f.dinero(p.moneda, p.interes_comp_atraso) }}</span>
+          </div>
+          <div class="fila" [class.rojo]="p.dias_atraso > 0">
+            <span>Intereses moratorios</span>
+            <span>{{ f.dinero(p.moneda, p.interes_mora) }}</span>
+          </div>
+        </div>
+        <div class="fila total"><span>TOTAL A HOY</span><span>{{ f.dinero(p.moneda, p.total) }}</span></div>
+
+        @if (p.otros_listados_pendientes > 0) {
+          <p class="aviso aviso-info otro">
+            Tiene {{ p.otros_listados_pendientes }} listado(s) más por pagar. Se cobra primero el más antiguo.
+          </p>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="tarjeta">
+    <div class="campo">
+      <label for="rp-monto">
+        Monto a pagar
+        <app-ayuda texto="Debe ser igual al total. No se aceptan pagos parciales." />
+      </label>
+      <input id="rp-monto" inputmode="decimal" autocomplete="off" placeholder="0.00"
+             [disabled]="!pago()" [value]="monto()" (input)="monto.set($any($event.target).value)" />
+    </div>
+
+    @if (pago(); as p) {
+      @if (comparacion() === 'falta') {
+        <div class="aviso aviso-alerta" role="alert">
+          <strong>Pago incompleto</strong>
+          No se aceptan pagos parciales. El monto debe ser {{ f.dinero(p.moneda, p.total) }}.
+        </div>
+      } @else if (comparacion() === 'sobra') {
+        <div class="aviso aviso-alerta" role="alert">
+          <strong>Monto mayor al total</strong>
+          El monto debe ser exactamente {{ f.dinero(p.moneda, p.total) }}.
+        </div>
+      }
+    }
+
+    <p class="orden">El pago se aplica en orden: 1.° mora, 2.° interés, 3.° capital.</p>
+
+    <button type="button" class="btn btn-primario ancho" (click)="confirmar()"
+            [disabled]="comparacion() !== 'exacto' || enviando()">
+      {{ enviando() ? 'Registrando…' : 'Confirmar pago' }}
+    </button>
+  </section>
+</div>
+
+<app-comprobante-dialogo />

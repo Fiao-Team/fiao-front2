@@ -6,6 +6,7 @@ import { IniciarSesion } from './componentes/autenticacion/iniciar-sesion/inicia
 import { Clientes } from './componentes/clientes/clientes/clientes';
 import { ListadosPago } from './componentes/listados/listados/listados';
 import { InicioNegocioComponente } from './componentes/negocio/inicio-negocio/inicio-negocio';
+import { RegistrarPago } from './componentes/pagos/registrar-pago/registrar-pago';
 import { Productos } from './componentes/productos/productos/productos';
 import { FechaSistemaComponente } from './componentes/sistema/fecha-sistema/fecha-sistema';
 import { Tiendas } from './componentes/tiendas/tiendas/tiendas';
@@ -45,7 +46,7 @@ export const routes: Routes = [
       { path: 'productos', component: Productos, title: 'Productos · Fiao' },
       { path: 'clientes', component: Clientes, title: 'Clientes · Fiao' },
       { path: 'nueva-venta', component: NuevaVenta, title: 'Nueva venta · Fiao' },
-      pendiente('registrar-pago', 'Registrar pago', 'las Fig. 20 a 22'),
+      { path: 'registrar-pago', component: RegistrarPago, title: 'Registrar pago · Fiao' },
       { path: 'listados', component: ListadosPago, title: 'Listados de pago · Fiao' },
       pendiente('reportes', 'Reportes', 'las Fig. 25 a 27'),
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
