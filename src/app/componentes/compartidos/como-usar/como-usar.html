@@ -8,7 +8,7 @@
     <div class="cabecera">
       <div>
         <h3>¿Cómo usar {{ titulo() }}?</h3>
-        <p class="subtitulo">Sigue estos pasos para completar tu tarea.</p>
+        <p class="subtitulo">Te guiamos paso a paso.</p>
       </div>
       <button type="button" class="btn-cerrar" aria-label="Cerrar ayuda" (click)="dialogo.close()">
         <app-icono nombre="quitar" [tamano]="16" />
@@ -27,9 +27,11 @@
       }
     </ol>
 
-    <div class="nota-final">
-      <app-icono nombre="check" [tamano]="16" />
-      <span>{{ nota() }}</span>
-    </div>
+    @if (nota()) {
+      <div class="nota-final">
+        <app-icono nombre="check" [tamano]="16" />
+        <span>{{ nota() }}</span>
+      </div>
+    }
   </div>
 </dialog>

@@ -1,0 +1,104 @@
+.mensaje-pagina {
+  margin-bottom: 16px;
+}
+
+.fecha-actual {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--fiao-borde);
+}
+
+.fecha-actual > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.icono-fecha {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--fiao-verde-claro);
+  color: var(--fiao-verde-oscuro);
+}
+
+.etiqueta {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fiao-texto-suave);
+}
+
+.valor {
+  font-size: 26px;
+  color: var(--fiao-azul-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge.real {
+  background: var(--fiao-verde-claro);
+  color: var(--fiao-verde-oscuro);
+}
+
+.badge.simulada {
+  background: #fff4e0;
+  color: #a86200;
+}
+
+.nota {
+  font-size: 13px;
+  color: var(--fiao-texto-suave);
+}
+
+.cambiar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding-top: 18px;
+}
+
+.cambiar .campo {
+  min-width: 220px;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-secundario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cargando {
+  margin: 0;
+  color: var(--fiao-texto-suave);
+}
+
+@media (max-width: 600px) {
+  .cambiar,
+  .botones,
+  .cambiar .campo {
+    width: 100%;
+  }
+
+  .botones .btn {
+    flex: 1;
+  }
+}
