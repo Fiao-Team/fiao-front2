@@ -1,0 +1,74 @@
+<dialog #dialogo class="imprimible" (click)="$event.target === dialogo && cerrar()">
+  @if (listado(); as l) {
+    <h3>Listado de pago · {{ l.cliente }}</h3>
+    <p class="sub">
+      Corte {{ f.fecha(l.fecha_corte) }} · Fecha de pago {{ f.fecha(l.fecha_pago_pactada) }}
+      @if (l.fecha_pago_real) { · Pagado el {{ f.fecha(l.fecha_pago_real) }} }
+    </p>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Detalle</th><th class="num">Monto</th>
+            <th class="num">Días</th><th class="num">Interés</th><th class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (i of l.items; track $index) {
+            <tr>
+              <td class="fecha">{{ f.fecha(i.fecha) }}</td>
+              <td class="detalle">{{ i.descripcion }}</td>
+              <td class="num" data-etiqueta="Monto">{{ f.dinero(l.moneda, i.monto) }}</td>
+              <td class="num" data-etiqueta="Días">{{ i.dias }}</td>
+              <td class="num" data-etiqueta="Interés">{{ f.dinero(l.moneda, i.interes) }}</td>
+              <td class="num" data-etiqueta="Total">{{ f.dinero(l.moneda, i.total) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td></td>
+            <td colspan="4"><strong>Subtotal al {{ f.fecha(l.fecha_pago_pactada) }}</strong></td>
+            <td class="num"><strong>{{ f.dinero(l.moneda, l.subtotal) }}</strong></td>
+          </tr>
+          @if (l.dias_atraso > 0) {
+            <tr>
+              <td></td>
+              <td colspan="4">
+                <strong>Interés compensatorio</strong>
+                <span class="nota">(por {{ l.dias_atraso }} días de atraso, TEA {{ f.tasa(l.tea_comp) }})</span>
+              </td>
+              <td class="num">{{ f.dinero(l.moneda, l.interes_comp_atraso) }}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td colspan="4">
+                <strong>Intereses por mora</strong>
+                <span class="nota">({{ l.dias_atraso }} días, TEA moratoria {{ f.tasa(l.tea_mora) }})</span>
+              </td>
+              <td class="num">{{ f.dinero(l.moneda, l.interes_mora) }}</td>
+            </tr>
+          }
+          <tr class="total">
+            <td></td>
+            <td colspan="4"><strong>{{ l.estado === 'PAGADO' ? 'Total pagado' : 'Total a pagar' }}</strong></td>
+            <td class="num"><strong>{{ f.dinero(l.moneda, l.total) }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p class="calculado">Calculado al {{ f.fecha(l.fecha_referencia) }}.</p>
+
+    <div class="botones no-imprimir">
+      <button type="button" class="btn btn-primario" (click)="imprimir()">Imprimir / PDF</button>
+      <button type="button" class="btn btn-secundario" (click)="cerrar()">Cerrar</button>
+    </div>
+  } @else if (error()) {
+    <p class="aviso aviso-error" role="alert">{{ error() }}</p>
+    <button type="button" class="btn btn-secundario" (click)="cerrar()">Cerrar</button>
+  } @else {
+    <p class="sub">Cargando listado…</p>
+  }
+</dialog>
