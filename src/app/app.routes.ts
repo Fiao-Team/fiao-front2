@@ -6,6 +6,7 @@ import { IniciarSesion } from './componentes/autenticacion/iniciar-sesion/inicia
 import { Clientes } from './componentes/clientes/clientes/clientes';
 import { InicioNegocioComponente } from './componentes/negocio/inicio-negocio/inicio-negocio';
 import { Productos } from './componentes/productos/productos/productos';
+import { FechaSistemaComponente } from './componentes/sistema/fecha-sistema/fecha-sistema';
 import { Tiendas } from './componentes/tiendas/tiendas/tiendas';
 import { NuevaVenta } from './componentes/ventas/nueva-venta/nueva-venta';
 import { soloRol, soloSinSesion } from './servicios/autenticacion-guard';
@@ -28,6 +29,7 @@ export const routes: Routes = [
     canActivate: [soloRol('ADMIN_SISTEMA')],
     children: [
       { path: 'tiendas', component: Tiendas, title: 'Tiendas · Fiao' },
+      { path: 'fecha', component: FechaSistemaComponente, title: 'Fecha del sistema · Fiao' },
       { path: '', redirectTo: 'tiendas', pathMatch: 'full' },
     ],
   },

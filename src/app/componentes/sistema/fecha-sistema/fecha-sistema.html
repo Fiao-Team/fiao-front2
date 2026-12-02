@@ -1,0 +1,65 @@
+<div class="encabezado-pagina">
+  <div>
+    <h1>Fecha del sistema</h1>
+    <p>Simula otra fecha para probar el corte, la mora y los pagos</p>
+  </div>
+  <app-como-usar titulo="Fecha del sistema" [pasos]="pasos" />
+</div>
+
+@if (aviso()) {
+  <div class="aviso aviso-exito mensaje-pagina" role="status">
+    <app-icono nombre="check" [tamano]="18" />
+    <span>{{ aviso() }}</span>
+  </div>
+}
+
+@if (error()) {
+  <div class="aviso aviso-error mensaje-pagina" role="alert">
+    <app-icono nombre="alerta" [tamano]="18" />
+    <span>{{ error() }}</span>
+  </div>
+}
+
+<section class="tarjeta">
+  @if (datos(); as d) {
+    <div class="fecha-actual">
+      <span class="icono-fecha">
+        <app-icono nombre="calendario" [tamano]="22" />
+      </span>
+      <div>
+        <span class="etiqueta">Fecha que usa el sistema</span>
+        <strong class="valor">{{ fecha(d.hoy) }}</strong>
+        @if (d.fecha_simulada) {
+          <span class="badge simulada">Simulada</span>
+          <span class="nota">Fecha real: {{ fecha(d.fecha_real) }}</span>
+        } @else {
+          <span class="badge real">Real</span>
+        }
+      </div>
+    </div>
+
+    <div class="cambiar">
+      <div class="campo">
+        <label for="fs-fecha">
+          Nueva fecha
+          <app-ayuda texto="El sistema usará esta fecha con la hora real. No puede ser anterior a la última venta, listado o pago." />
+        </label>
+        <input id="fs-fecha" type="date" [value]="nuevaFecha()"
+               (input)="nuevaFecha.set($any($event.target).value)" />
+      </div>
+
+      <div class="botones">
+        <button type="button" class="btn btn-primario" (click)="aplicar()"
+                [disabled]="!nuevaFecha() || enviando()">
+          Aplicar fecha
+        </button>
+        <button type="button" class="btn btn-secundario" (click)="volverAReal()"
+                [disabled]="!d.fecha_simulada || enviando()">
+          Volver a la fecha real
+        </button>
+      </div>
+    </div>
+  } @else if (!error()) {
+    <p class="cargando">Cargando…</p>
+  }
+</section>

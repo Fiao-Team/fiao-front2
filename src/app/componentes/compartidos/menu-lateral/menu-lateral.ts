@@ -11,7 +11,10 @@ interface OpcionMenu {
 
 /** Opciones del menú según el rol (mockups Fig. 2, 6 y 28). */
 const MENU_POR_ROL: Record<Rol, OpcionMenu[]> = {
-  ADMIN_SISTEMA: [{ texto: 'Tiendas', ruta: '/admin/tiendas' }],
+  ADMIN_SISTEMA: [
+    { texto: 'Tiendas', ruta: '/admin/tiendas' },
+    { texto: 'Fecha del sistema', ruta: '/admin/fecha' },
+  ],
   ADMIN_NEGOCIO: [
     { texto: 'Inicio', ruta: '/negocio/inicio' },
     { texto: 'Productos', ruta: '/negocio/productos' },

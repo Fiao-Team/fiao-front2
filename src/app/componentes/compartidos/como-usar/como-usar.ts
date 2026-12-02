@@ -21,8 +21,8 @@ export class ComoUsar {
   readonly variante = input<'boton' | 'enlace'>('boton');
   /** Texto del botón o enlace. */
   readonly etiqueta = input('¿Cómo usar esta pantalla?');
-  /** Nota informativa inferior del panel lateral. */
-  readonly nota = input('Sigue estos pasos para completar tu tarea sin errores.');
+  /** Nota al final del panel (vacía = no se muestra). */
+  readonly nota = input('¿Dudas con un campo? Toca el ícono "?" que está a su lado.');
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
   /** Cierra el panel si se hace clic en el fondo oscuro. */
