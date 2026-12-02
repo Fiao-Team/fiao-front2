@@ -71,20 +71,18 @@
               }
             </div>
 
-            @if (!esEdicion()) {
-              <div class="campo completo">
-                <label for="c-email">
-                  Correo <span class="opcional">(opcional)</span>
-                  <app-ayuda texto="Correo para enviar avisos importantes." />
-                </label>
-                <input id="c-email" type="email" formControlName="email" maxlength="100"
-                       [class.invalido]="erroresCampo()['email']"
-                       placeholder="cliente@correo.pe" (input)="limpiarError('email')" />
-                @if (erroresCampo()['email']) {
-                  <span class="error">{{ erroresCampo()['email'] }}</span>
-                }
-              </div>
-            }
+            <div class="campo completo">
+              <label for="c-email">
+                Correo <span class="opcional">(opcional)</span>
+                <app-ayuda texto="Correo para enviar avisos importantes." />
+              </label>
+              <input id="c-email" type="email" formControlName="email" maxlength="100"
+                     [class.invalido]="erroresCampo()['email']"
+                     placeholder="cliente@correo.pe" (input)="limpiarError('email')" />
+              @if (erroresCampo()['email']) {
+                <span class="error">{{ erroresCampo()['email'] }}</span>
+              }
+            </div>
           </div>
         </div>
 
@@ -144,7 +142,9 @@
             <option value="USD">Dólares (USD)</option>
           </select>
           @if (tieneDeuda()) {
-            <span class="nota-campo">Con deuda activa no se permite cambiar de moneda.</span>
+            <span class="nota-campo">
+              Con deuda activa no se permite cambiar la moneda, los días y la hora de corte y pago, ni las tasas.
+            </span>
           }
           @if (erroresCampo()['moneda']) {
             <span class="error">{{ erroresCampo()['moneda'] }}</span>

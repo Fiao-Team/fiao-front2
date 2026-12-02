@@ -31,7 +31,8 @@ export function generarContrasenaCliente(): string {
   const minus = 'abcdefghjkmnpqrstuvwxyz';
   const nums = '23456789';
   const todos = mayus + minus + nums;
-  const elegir = (pool: string) => pool[Math.floor(Math.random() * pool.length)];
+  // crypto.getRandomValues es el generador seguro del navegador (Math.random se puede predecir).
+  const elegir = (pool: string) => pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
   const chars = [elegir(mayus), elegir(minus), elegir(nums), elegir(mayus), elegir(minus), elegir(nums)];
   while (chars.length < 10) chars.push(elegir(todos));
   return chars.join('');
@@ -290,15 +291,16 @@ export class ClienteFormularioDialogo implements OnDestroy {
       errores['tasa_moratoria'] = 'Tasa inválida: no puede ser negativa.';
     }
 
+    const email = v.email.trim();
+    if (email && !EMAIL_REGEX.test(email)) errores['email'] = 'Ingresa un correo electrónico válido.';
+
     if (!this.esEdicion()) {
       const username = v.username.trim();
-      const email = v.email.trim();
       if (username.length < 3) errores['username'] = 'Mínimo 3 caracteres.';
       else if (/\s/.test(username)) errores['username'] = 'El usuario no puede contener espacios.';
       else if (username.length > 20) errores['username'] = 'Máximo 20 caracteres.';
 
       if (v.password.length < 8) errores['password'] = 'La contraseña debe tener al menos 8 caracteres.';
-      if (email && !EMAIL_REGEX.test(email)) errores['email'] = 'Ingresa un correo electrónico válido.';
     }
 
     return errores;
@@ -316,6 +318,8 @@ export class ClienteFormularioDialogo implements OnDestroy {
       nombres_apellidos: v.nombres_apellidos.trim(),
       telefono: v.telefono.trim(),
       direccion: v.direccion.trim(),
+      // Se envía también al editar: si no, el backend lo guardaría vacío.
+      email: v.email.trim() || null,
       moneda: v.moneda,
       limite_credito: Number(v.limite_credito).toFixed(2),
       plazo_max_meses: Number(v.plazo_max_meses),
@@ -340,7 +344,6 @@ export class ClienteFormularioDialogo implements OnDestroy {
           ...base,
           username: v.username.trim(),
           password: v.password,
-          email: v.email.trim() || null,
         } satisfies ClienteCrearEntrada);
 
     peticion.subscribe({

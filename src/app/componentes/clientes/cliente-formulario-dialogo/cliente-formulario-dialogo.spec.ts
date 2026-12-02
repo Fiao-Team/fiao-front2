@@ -33,6 +33,7 @@ const CLIENTE_EXISTENTE: ClienteItem = {
   capitalizacion_mora: null,
   tea_mora_porcentaje: '5.0000000',
   estado: 1,
+  situacion: 'CON_DEUDA',
 };
 
 describe('ClienteFormularioDialogo', () => {
