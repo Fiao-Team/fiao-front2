@@ -1,0 +1,128 @@
+:host {
+  display: contents;
+}
+
+dialog {
+  width: min(820px, calc(100vw - 24px));
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--fiao-texto);
+}
+
+dialog::backdrop {
+  background: rgba(11, 31, 58, 0.45);
+}
+
+h3 {
+  font-size: 20px;
+}
+
+.sub {
+  margin: 4px 0 14px;
+  color: var(--fiao-texto-suave);
+  font-style: italic;
+}
+
+.detalle {
+  min-width: 180px;
+}
+
+.num {
+  white-space: nowrap;
+}
+
+tfoot td {
+  border-top: 1px solid var(--fiao-borde);
+}
+
+.nota {
+  display: block;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--fiao-texto-suave);
+}
+
+.total td {
+  border-top: 2px solid var(--fiao-borde);
+  font-size: 15px;
+}
+
+.calculado {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--fiao-texto-suave);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* En celular cada renglón es una tarjeta: así los montos no quedan ocultos a la derecha. */
+@media (max-width: 600px) {
+  dialog {
+    padding: 18px 14px;
+  }
+
+  thead {
+    display: none;
+  }
+
+  .tabla,
+  .tabla tbody,
+  .tabla tfoot,
+  .tabla tr,
+  .tabla td {
+    display: block;
+  }
+
+  .tabla tbody tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--fiao-borde);
+  }
+
+  .tabla td {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .tabla .fecha {
+    font-size: 13px;
+    color: var(--fiao-texto-suave);
+  }
+
+  .tabla .detalle {
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  .tabla tbody .num {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .tabla tbody .num::before {
+    content: attr(data-etiqueta);
+    color: var(--fiao-texto-suave);
+  }
+
+  .tabla tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--fiao-borde);
+  }
+
+  .tabla tfoot td:empty {
+    display: none;
+  }
+
+  .botones .btn {
+    flex: 1;
+  }
+}

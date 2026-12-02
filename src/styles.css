@@ -196,3 +196,28 @@ h3 {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* ---------- Impresión de un modal (ej. listado de pago) ---------- */
+@media print {
+  body:has(dialog.imprimible[open]) app-root {
+    visibility: hidden;
+  }
+  dialog.imprimible[open],
+  dialog.imprimible[open] * {
+    visibility: visible;
+  }
+  dialog.imprimible[open] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+  dialog.imprimible::backdrop {
+    background: none;
+  }
+  .no-imprimir {
+    display: none !important;
+  }
+}
