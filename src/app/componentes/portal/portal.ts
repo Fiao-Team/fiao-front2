@@ -86,6 +86,7 @@ export class PortalCliente implements OnInit {
   protected readonly pagoSeleccionado = signal<PortalPago | null>(null);
   protected readonly cronogramasAbiertos = signal<Set<number>>(new Set());
   protected readonly f = { dinero, fecha, fechaHora, tasa };
+  private cargaVersion = 0;
   protected readonly estadoTexto: Record<EstadoPortalListado, string> = {
     PENDIENTE: 'Pendiente',
     VENCIDO: 'Vencido',
@@ -102,7 +103,7 @@ export class PortalCliente implements OnInit {
 
   protected cambiarEstado(valor: string): void {
     this.estadoFiltro.set(valor as 'TODOS' | 'PENDIENTE' | 'PAGADO');
-    this.cargarCuenta();
+    this.cargarCuenta(++this.cargaVersion);
   }
 
   protected abrirDetalle(item: PortalItemCuenta | PortalMovimientoSinCorte): void {
@@ -143,37 +144,59 @@ export class PortalCliente implements OnInit {
   }
 
   private cargar(): void {
+    const version = ++this.cargaVersion;
     this.error.set(null);
     this.cargando.set(true);
     switch (this.vista()) {
       case 'inicio':
         this.api.inicio().subscribe({
-          next: (r) => { this.inicio.set(r); this.cargando.set(false); },
-          error: (e: HttpErrorResponse) => this.fallo(e),
+          next: (r) => {
+            if (version !== this.cargaVersion) return;
+            this.inicio.set(r);
+            this.cargando.set(false);
+          },
+          error: (e: HttpErrorResponse) => {
+            if (version === this.cargaVersion) this.fallo(e);
+          },
         });
         break;
       case 'cuenta':
-        this.cargarCuenta();
+        this.cargarCuenta(version);
         break;
       case 'cuotas':
         this.api.cuotas().subscribe({
-          next: (r) => { this.comprasCuotas.set(r); this.cargando.set(false); },
-          error: (e: HttpErrorResponse) => this.fallo(e),
+          next: (r) => {
+            if (version !== this.cargaVersion) return;
+            this.comprasCuotas.set(r);
+            this.cargando.set(false);
+          },
+          error: (e: HttpErrorResponse) => {
+            if (version === this.cargaVersion) this.fallo(e);
+          },
         });
         break;
       case 'pagos':
         this.api.pagos().subscribe({
-          next: (r) => { this.pagos.set(r); this.cargando.set(false); },
-          error: (e: HttpErrorResponse) => this.fallo(e),
+          next: (r) => {
+            if (version !== this.cargaVersion) return;
+            this.pagos.set(r);
+            this.cargando.set(false);
+          },
+          error: (e: HttpErrorResponse) => {
+            if (version === this.cargaVersion) this.fallo(e);
+          },
         });
         break;
       case 'condiciones':
         this.api.condiciones().subscribe({
           next: (r) => {
+            if (version !== this.cargaVersion) return;
             this.condicionesCompletas.set(r);
             this.cargando.set(false);
           },
-          error: (e: HttpErrorResponse) => this.fallo(e),
+          error: (e: HttpErrorResponse) => {
+            if (version === this.cargaVersion) this.fallo(e);
+          },
         });
         break;
     }
@@ -181,12 +204,19 @@ export class PortalCliente implements OnInit {
 
   protected readonly condicionesCompletas = signal<PortalCondiciones | null>(null);
 
-  private cargarCuenta(): void {
+  private cargarCuenta(version: number): void {
     this.cargando.set(true);
     this.error.set(null);
+    this.cuenta.set(null);
     this.api.miCuenta(this.estadoFiltro()).subscribe({
-      next: (r) => { this.cuenta.set(r); this.cargando.set(false); },
-      error: (e: HttpErrorResponse) => this.fallo(e),
+      next: (r) => {
+        if (version !== this.cargaVersion) return;
+        this.cuenta.set(r);
+        this.cargando.set(false);
+      },
+      error: (e: HttpErrorResponse) => {
+        if (version === this.cargaVersion) this.fallo(e);
+      },
     });
   }
 
