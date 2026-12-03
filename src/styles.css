@@ -221,3 +221,13 @@ h3 {
     display: none !important;
   }
 }
+
+@media print {
+  body:has(app-portal-cliente) app-menu-lateral,
+  body:has(app-portal-cliente) app-cabecera {
+    display: none !important;
+  }
+  body:has(app-portal-cliente) .contenido {
+    padding: 0 !important;
+  }
+}

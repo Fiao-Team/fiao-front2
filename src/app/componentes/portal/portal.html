@@ -1,0 +1,214 @@
+@if (vista() === 'inicio') {
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Hola, {{ inicio()?.nombres_apellidos?.split(' ')?.[0] }}</h1>
+      <p>Este es el resumen de tu crédito</p>
+    </div>
+    <app-como-usar titulo="Inicio" [pasos]="pasos()" />
+  </div>
+} @else {
+  <div class="encabezado-pagina">
+    <div>
+      <h1>{{ titulo() }}</h1>
+      <p>
+        @switch (vista()) {
+          @case ('cuenta') { Tus compras y lo que falta pagar }
+          @case ('cuotas') { Mira cuánto has avanzado }
+          @case ('pagos') { Historial y comprobantes }
+          @case ('condiciones') { Las reglas de tu crédito, explicadas fácil }
+        }
+      </p>
+    </div>
+    <app-como-usar [titulo]="titulo()" [pasos]="pasos()" />
+  </div>
+}
+
+@if (error()) {
+  <div class="aviso aviso-error mensaje-pagina" role="alert">
+    <app-icono nombre="alerta" [tamano]="18" /> <span>{{ error() }}</span>
+  </div>
+}
+
+@if (cargando()) {
+  <article class="tarjeta estado-carga">Cargando información…</article>
+} @else {
+  @switch (vista()) {
+    @case ('inicio') {
+      @if (inicio(); as d) {
+        <section class="resumen-credito">
+          <span>Total por pagar</span>
+          <strong>{{ f.dinero(d.moneda, d.proximo_pago_monto) }}</strong>
+          <p>Paga hasta el {{ f.fecha(d.proximo_pago) }}</p>
+          <div class="barra-texto">
+            <span>Crédito usado ({{ d.porcentaje_credito_usado }}%)</span>
+            <b>Te quedan {{ f.dinero(d.moneda, d.disponible) }}</b>
+          </div>
+          <div class="barra"><span [style.width.%]="d.porcentaje_credito_usado"></span></div>
+        </section>
+
+        <section class="atajos">
+          <a class="tarjeta atajo" routerLink="/cliente/mi-cuenta">
+            <app-icono nombre="paquete" [tamano]="20" />
+            <strong>Ver mi cuenta</strong><span>Tus compras y movimientos</span>
+          </a>
+          <a class="tarjeta atajo" routerLink="/cliente/mis-cuotas">
+            <app-icono nombre="calendario" [tamano]="20" />
+            <strong>Mis cuotas</strong><span>{{ d.cuotas_pagadas }} de {{ d.cuotas_total }} pagadas</span>
+          </a>
+        </section>
+
+        <article class="tarjeta tienda">
+          <div class="icono-tienda"><app-icono nombre="tienda" [tamano]="22" /></div>
+          <div><strong>{{ d.tienda }}</strong><span>{{ d.direccion_tienda }}</span></div>
+          @if (d.telefono_tienda) { <a [href]="'tel:' + d.telefono_tienda">Llamar</a> }
+        </article>
+      }
+    }
+
+    @case ('cuenta') {
+      <div class="filtro campo">
+        <label for="estadoCuenta">Estado <app-ayuda texto="Elige ver todos tus movimientos, los que faltan pagar o solo los ya pagados." /></label>
+        <select id="estadoCuenta" [value]="estadoFiltro()" (change)="cambiarEstado($any($event.target).value)">
+          <option value="TODOS">Todos</option>
+          <option value="PENDIENTE">Pendientes</option>
+          <option value="PAGADO">Pagados</option>
+        </select>
+      </div>
+
+      @if (cuenta(); as d) {
+        @if (d.listados.length === 0 && d.pendientes_de_corte.length === 0) {
+          <article class="tarjeta vacio">No hay movimientos para mostrar.</article>
+        }
+        <section class="lista-cuenta">
+          @for (l of d.listados; track l.listado_id) {
+            <article class="tarjeta grupo-cuenta">
+              <header>
+                <div>
+                  <strong>{{ mes(l.periodo) }} · {{ l.estado === 'PAGADO' ? 'Pagado' : 'pagar el ' + f.fecha(l.fecha_pago_pactada) }}</strong>
+                  <span>{{ l.items.length }} {{ l.items.length === 1 ? 'movimiento' : 'movimientos' }}</span>
+                </div>
+                <div class="total-grupo">
+                  <strong>{{ f.dinero(d.moneda, l.total) }}</strong>
+                  <span class="badge" [class.pagado]="l.estado === 'PAGADO'" [class.vencido]="l.estado === 'VENCIDO'">
+                    {{ estadoTexto[l.estado] }}
+                  </span>
+                </div>
+              </header>
+              @for (item of l.items; track $index) {
+                <button class="fila-movimiento" type="button" (click)="abrirDetalle(item)">
+                  <span><strong>{{ item.descripcion }}</strong><small>{{ item.es_cuota ? 'Cuota' : 'Compra' }} del {{ f.fecha(item.fecha) }}</small></span>
+                  <strong>{{ f.dinero(d.moneda, item.total) }}</strong>
+                </button>
+              }
+            </article>
+          }
+
+          @if (d.pendientes_de_corte.length > 0) {
+            <article class="tarjeta grupo-cuenta">
+              <header>
+                <div><strong>Deuda pendiente de corte</strong><span>{{ d.pendientes_de_corte.length }} movimientos</span></div>
+                <span class="badge">Pendiente</span>
+              </header>
+              @for (item of d.pendientes_de_corte; track $index) {
+                <button class="fila-movimiento" type="button" (click)="abrirDetalle(item)">
+                  <span><strong>{{ item.descripcion }}</strong><small>Compra del {{ f.fecha(item.fecha) }} · vence {{ f.fecha(item.fecha_pago) }}</small></span>
+                  <strong>{{ f.dinero(d.moneda, item.total) }}</strong>
+                </button>
+              }
+            </article>
+          }
+        </section>
+        <button type="button" class="btn btn-secundario ancho no-imprimir" (click)="imprimir()">Descargar estado de cuenta</button>
+      }
+    }
+
+    @case ('cuotas') {
+      @if (comprasCuotas().length === 0) {
+        <article class="tarjeta vacio">Todavía no tienes compras en cuotas.</article>
+      }
+      <section class="lista-cuotas">
+        @for (compra of comprasCuotas(); track compra.transaccion_id) {
+          <article class="tarjeta compra-cuotas">
+            <header class="cabecera-cuotas">
+              <div class="icono-compra"><app-icono nombre="paquete" [tamano]="22" /></div>
+              <div class="datos-compra"><strong>{{ compra.descripcion }}</strong><small>Próxima cuota: {{ f.fecha(compra.fecha_proxima_cuota) }}</small></div>
+              <strong class="saldo">{{ f.dinero(compra.moneda, compra.saldo_pendiente) }}</strong>
+            </header>
+            <div class="progreso-texto"><span>Cuota {{ compra.cuotas_pagadas }} de {{ compra.cuotas_total }}</span><span>{{ compra.porcentaje_pagado }}% pagado</span></div>
+            <div class="barra barra-clara"><span [style.width.%]="compra.porcentaje_pagado"></span></div>
+            <button type="button" class="btn btn-secundario ancho" (click)="alternarCronograma(compra.transaccion_id)">
+              {{ cronogramaAbierto(compra.transaccion_id) ? 'Ocultar cronograma' : 'Ver cronograma' }}
+            </button>
+            @if (cronogramaAbierto(compra.transaccion_id)) {
+              <div class="tabla-contenedor tabla-cronograma">
+                <table class="tabla">
+                  <thead><tr><th>N.º</th><th>Fecha</th><th class="num">Saldo inicial</th><th class="num">Interés</th><th class="num">Amortización</th><th class="num">Cuota</th><th class="num">Saldo final</th><th>Estado</th></tr></thead>
+                  <tbody>
+                    @for (q of compra.cuotas; track q.plan_id) {
+                      <tr><td>{{ q.numero_cuota }}</td><td>{{ f.fecha(q.fecha_vencimiento) }}</td><td class="num">{{ f.dinero(compra.moneda, q.saldo_inicial) }}</td><td class="num">{{ f.dinero(compra.moneda, q.interes) }}</td><td class="num">{{ f.dinero(compra.moneda, q.amortizacion) }}</td><td class="num"><strong>{{ f.dinero(compra.moneda, q.monto_cuota) }}</strong></td><td class="num">{{ f.dinero(compra.moneda, q.saldo_final) }}</td><td><span class="badge" [class.pagado]="q.estado === 'PAGADA'" [class.vencido]="q.estado === 'VENCIDA'">{{ q.estado === 'PAGADA' ? 'Pagada' : q.estado === 'VENCIDA' ? 'Vencida' : 'Pendiente' }}</span></td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+
+    @case ('pagos') {
+      @if (pagos().length === 0) { <article class="tarjeta vacio">Todavía no hay pagos registrados.</article> }
+      <section class="lista-pagos">
+        @for (pago of pagos(); track pago.pago_id) {
+          <button class="tarjeta fila-pago" type="button" (click)="abrirComprobante(pago)">
+            <span><strong>{{ f.fecha(pago.fecha_pago) }}</strong><small>Pago completo · comprobante #{{ pago.pago_id }}</small></span>
+            <strong>{{ f.dinero(pago.moneda, pago.total) }}</strong><span aria-hidden="true">›</span>
+          </button>
+        }
+      </section>
+    }
+
+    @case ('condiciones') {
+      @if (condicionesCompletas(); as d) {
+        <section class="condiciones">
+          <article class="tarjeta condicion"><strong>Tu límite <app-ayuda texto="Es el máximo de deuda que puedes tener pendiente." /></strong><b>{{ f.dinero(d.moneda, d.limite_credito) }}</b><span>Es el máximo que puedes tener pendiente.</span></article>
+          <article class="tarjeta condicion"><strong>Tu crédito disponible <app-ayuda texto="Es el límite menos el saldo usado, según el cálculo de tu tienda." /></strong><b>{{ f.dinero(d.moneda, d.disponible) }}</b><span>Puedes seguir comprando hasta este monto.</span></article>
+          <article class="tarjeta condicion"><strong>Tus fechas <app-ayuda texto="Tu tienda define el día de corte y el día de pago de cada ciclo." /></strong><b>Corte {{ d.dia_corte }} · Pago {{ d.dia_pago }}</b><span>Todo lo que compres hasta el día de corte se cobra en la fecha de pago.</span></article>
+          <article class="tarjeta condicion"><strong>Interés de tus compras <app-ayuda texto="La tasa compensatoria se aplica por el tiempo que usas el crédito." /></strong><b>{{ d.tasa_compensatoria }}% {{ d.tipo_tasa_comp.toLowerCase() }} {{ d.periodo_tasa_comp.toLowerCase() }} (TEA {{ f.tasa(d.tea_comp_porcentaje) }})</b><span>Se calcula solo por los días que usas el crédito.</span></article>
+          <article class="tarjeta condicion"><strong>Si pagas tarde <app-ayuda texto="La tasa moratoria se aplica después de la fecha de pago pactada." /></strong><b>{{ d.tasa_moratoria }}% {{ d.tipo_tasa_mora.toLowerCase() }} {{ d.periodo_tasa_mora.toLowerCase() }} (TEA {{ f.tasa(d.tea_mora_porcentaje) }})</b><span>Se suman los intereses por atraso que correspondan.</span></article>
+          <article class="tarjeta condicion"><strong>Compras en cuotas <app-ayuda texto="El plazo máximo acordado limita cuántas cuotas puede tener una compra." /></strong><b>Hasta {{ d.plazo_max_meses }} cuotas</b><span>La tienda puede permitir dividir algunas compras en cuotas.</span></article>
+        </section>
+      }
+    }
+  }
+}
+
+@if (detalle(); as item) {
+  <div class="fondo-dialogo" role="presentation" (click)="detalle.set(null)">
+    <section class="dialogo-detalle" role="dialog" aria-modal="true" aria-labelledby="tituloDetalle" (click)="$event.stopPropagation()">
+      <button class="cerrar" type="button" aria-label="Cerrar detalle" (click)="detalle.set(null)">×</button>
+      <h2 id="tituloDetalle">Detalle de compra</h2>
+      <small>{{ f.fecha(item.fecha) }}</small>
+      <strong class="nombre-detalle">{{ item.descripcion }}</strong>
+      <div class="linea"><span>Compra</span><b>{{ f.dinero(cuenta()?.moneda ?? 'PEN', item.monto) }}</b></div>
+      <div class="linea"><span>Interés</span><b>{{ f.dinero(cuenta()?.moneda ?? 'PEN', item.interes) }}</b></div>
+      <hr />
+      <div class="linea total"><strong>Total</strong><strong>{{ f.dinero(cuenta()?.moneda ?? 'PEN', item.total) }}</strong></div>
+    </section>
+  </div>
+}
+
+<dialog #comprobante class="imprimible" (click)="$event.target === comprobante ? comprobante.close() : null">
+  @if (pagoSeleccionado(); as p) {
+    <section class="recibo">
+      <button class="cerrar no-imprimir" type="button" aria-label="Cerrar comprobante" (click)="comprobante.close()">×</button>
+      <h2>Comprobante de pago #{{ p.pago_id }}</h2>
+      <span class="check-recibo">✓</span>
+      <strong class="monto-recibo">{{ f.dinero(p.moneda, p.total) }}</strong>
+      <p>Pago registrado el {{ f.fecha(p.fecha_pago) }}</p>
+      <p>Fecha pactada: {{ f.fecha(p.fecha_pago_pactada) }} · {{ p.dias_atraso }} {{ p.dias_atraso === 1 ? 'día' : 'días' }} de atraso</p>
+      <ul><li>1.º Mora: {{ f.dinero(p.moneda, p.mora) }}</li><li>2.º Interés: {{ f.dinero(p.moneda, p.interes) }}</li><li>3.º Capital: {{ f.dinero(p.moneda, p.capital) }}</li><li>Total: {{ f.dinero(p.moneda, p.total) }}</li></ul>
+      <button type="button" class="btn btn-primario ancho no-imprimir" (click)="imprimir()">Descargar PDF</button>
+    </section>
+  }
+</dialog>
