@@ -57,3 +57,7 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Reportes
+
+La ruta /negocio/reportes reúne el estado de cuenta de un cliente, las cuentas por cobrar y los clientes en mora. Permite descargar CSV compatible con Excel o imprimir el reporte como PDF. Los totales y atrasos se muestran a partir de los cálculos de la API.

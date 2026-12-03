@@ -11,6 +11,7 @@ import { Productos } from './componentes/productos/productos/productos';
 import { FechaSistemaComponente } from './componentes/sistema/fecha-sistema/fecha-sistema';
 import { Tiendas } from './componentes/tiendas/tiendas/tiendas';
 import { NuevaVenta } from './componentes/ventas/nueva-venta/nueva-venta';
+import { Reportes } from './componentes/reportes/reportes';
 import { soloRol, soloSinSesion } from './servicios/autenticacion-guard';
 
 /** Crea una ruta provisional (pantalla "En construcción"). */
@@ -48,7 +49,7 @@ export const routes: Routes = [
       { path: 'nueva-venta', component: NuevaVenta, title: 'Nueva venta · Fiao' },
       { path: 'registrar-pago', component: RegistrarPago, title: 'Registrar pago · Fiao' },
       { path: 'listados', component: ListadosPago, title: 'Listados de pago · Fiao' },
-      pendiente('reportes', 'Reportes', 'las Fig. 25 a 27'),
+      { path: 'reportes', component: Reportes, title: 'Reportes · Fiao' },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },
