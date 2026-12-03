@@ -35,7 +35,7 @@
   @if (tipo() !== 'estado-cuenta') {
     <div class="campo"><label for="moneda">Moneda <app-ayuda texto="Filtra por soles o dólares. Los totales se muestran por separado." /></label><select id="moneda" [value]="moneda()" (change)="cambiarMoneda($event)"><option value="">Todas las monedas</option><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div>
   }
-  <div class="campo"><label for="formato">Formato <app-ayuda texto="Formato elegido para la exportación del reporte." /></label><select id="formato" [value]="formato()" (change)="cambiarFormato($event)"><option value="PDF">PDF</option><option value="Excel">Excel</option></select></div>
+  <div class="campo"><label for="formato">Formato <app-ayuda texto="Formato elegido para la exportación del reporte." /></label><select id="formato" [value]="formato()" (change)="cambiarFormato($event)"><option value="PDF">PDF</option><option value="CSV">CSV</option></select></div>
 </section>
 
 @if (cargando()) { <article class="tarjeta estado-carga">Preparando reporte…</article> }

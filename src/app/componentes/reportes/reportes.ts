@@ -13,13 +13,13 @@ import { ComoUsar } from '../compartidos/como-usar/como-usar';
 import { Icono } from '../compartidos/icono/icono';
 
 type TipoReporte = 'estado-cuenta' | 'cuentas-cobrar' | 'clientes-mora';
-type FormatoReporte = 'PDF' | 'Excel';
+type FormatoReporte = 'PDF' | 'CSV';
 
 const PASOS = [
   'Elige uno de los tres reportes disponibles.',
   'Indica el mes, cliente o moneda que quieres consultar. Los importes y los recargos los calcula el sistema.',
   'Revisa la vista previa antes de exportar.',
-  'Selecciona PDF para imprimir o guardar, o Excel para descargar los datos en una hoja de cálculo.',
+  'Selecciona PDF para imprimir o guardar, o CSV para abrir los datos en una hoja de cálculo.',
 ];
 
 /** Reportes del negocio según las Fig. 25 a 27. */
@@ -46,6 +46,7 @@ export class Reportes implements OnInit {
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly f = { dinero, fecha, tasa };
+  private cargaVersion = 0;
 
   ngOnInit(): void {
     this.clientesApi.listar().subscribe({
@@ -101,11 +102,12 @@ export class Reportes implements OnInit {
   }
 
   protected exportar(): void {
+    if (this.cargando() || !this.hayReporteActual()) return;
     if (this.formato() === 'PDF') {
       window.print();
       return;
     }
-    const filas = this.filasExcel();
+    const filas = this.filasCsv();
     const csv = '\uFEFF' + filas.map((fila) => fila.map((celda) => this.csv(celda)).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const enlace = document.createElement('a');
@@ -121,14 +123,19 @@ export class Reportes implements OnInit {
   }
 
   private cargar(): void {
+    const version = ++this.cargaVersion;
+    const tipo = this.tipo();
+    const periodo = this.periodo();
+    const clienteId = this.clienteId();
+    const moneda = this.moneda();
     this.estado.set(null);
     this.cuentas.set(null);
     this.mora.set(null);
-    if (!this.periodo()) {
+    if (!periodo) {
       this.cargando.set(false);
       return;
     }
-    if (this.tipo() === 'estado-cuenta' && this.clienteId() === null) {
+    if (tipo === 'estado-cuenta' && clienteId === null) {
       this.estado.set(null);
       this.cargando.set(false);
       return;
@@ -136,20 +143,38 @@ export class Reportes implements OnInit {
     this.error.set(null);
     this.cargando.set(true);
 
-    if (this.tipo() === 'estado-cuenta') {
-      this.reportesApi.estadoCuenta(this.clienteId()!, this.periodo()).subscribe({
-        next: (r) => { this.estado.set(r); this.cargando.set(false); },
-        error: (e: HttpErrorResponse) => this.fallar(e),
+    if (tipo === 'estado-cuenta') {
+      this.reportesApi.estadoCuenta(clienteId!, periodo).subscribe({
+        next: (r) => {
+          if (version !== this.cargaVersion) return;
+          this.estado.set(r);
+          this.cargando.set(false);
+        },
+        error: (e: HttpErrorResponse) => {
+          if (version === this.cargaVersion) this.fallar(e);
+        },
       });
-    } else if (this.tipo() === 'cuentas-cobrar') {
-      this.reportesApi.cuentasPorCobrar(this.periodo(), this.moneda()).subscribe({
-        next: (r) => { this.cuentas.set(r); this.cargando.set(false); },
-        error: (e: HttpErrorResponse) => this.fallar(e),
+    } else if (tipo === 'cuentas-cobrar') {
+      this.reportesApi.cuentasPorCobrar(periodo, moneda).subscribe({
+        next: (r) => {
+          if (version !== this.cargaVersion) return;
+          this.cuentas.set(r);
+          this.cargando.set(false);
+        },
+        error: (e: HttpErrorResponse) => {
+          if (version === this.cargaVersion) this.fallar(e);
+        },
       });
     } else {
-      this.reportesApi.clientesEnMora(this.moneda()).subscribe({
-        next: (r) => { this.mora.set(r); this.cargando.set(false); },
-        error: (e: HttpErrorResponse) => this.fallar(e),
+      this.reportesApi.clientesEnMora(moneda).subscribe({
+        next: (r) => {
+          if (version !== this.cargaVersion) return;
+          this.mora.set(r);
+          this.cargando.set(false);
+        },
+        error: (e: HttpErrorResponse) => {
+          if (version === this.cargaVersion) this.fallar(e);
+        },
       });
     }
   }
@@ -159,7 +184,14 @@ export class Reportes implements OnInit {
     this.cargando.set(false);
   }
 
-  private filasExcel(): (string | number)[][] {
+  private hayReporteActual(): boolean {
+    if (this.cargando() || this.error()) return false;
+    if (this.tipo() === 'estado-cuenta') return this.estado() !== null;
+    if (this.tipo() === 'cuentas-cobrar') return this.cuentas() !== null;
+    return this.mora() !== null;
+  }
+
+  private filasCsv(): (string | number)[][] {
     if (this.tipo() === 'estado-cuenta') {
       const d = this.estado();
       return [
@@ -193,7 +225,9 @@ export class Reportes implements OnInit {
   }
 
   private csv(valor: string | number): string {
+    if (typeof valor === 'number') return String(valor);
     const texto = String(valor ?? '');
-    return `"${texto.replaceAll('"', '""')}"`;
+    const segura = /^[\u0000-\u0020\uFEFF]*[=+\-@]/.test(texto) ? `'${texto}` : texto;
+    return `"${segura.replaceAll('"', '""')}"`;
   }
 }
