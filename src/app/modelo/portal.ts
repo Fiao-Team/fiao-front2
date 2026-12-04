@@ -11,6 +11,7 @@ export interface PortalInicio {
   porcentaje_credito_usado: number;
   proximo_pago: string | null;
   proximo_pago_monto: string;
+  dias_atraso: number;
   cuotas_pagadas: number;
   cuotas_total: number;
   tienda: string;
@@ -92,6 +93,7 @@ export interface PortalPago {
   mora: string;
   interes: string;
   capital: string;
+  disponible: string;
 }
 
 export type PortalCondiciones = ClienteItem;

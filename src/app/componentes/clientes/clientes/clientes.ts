@@ -30,7 +30,7 @@ export class Clientes implements OnInit, OnDestroy {
   protected readonly clientes = signal<ClienteItem[]>([]);
   protected readonly buscar = signal('');
   protected readonly moneda = signal<Moneda | ''>('');
-  protected readonly mostrarInactivos = signal(false);
+  protected readonly estado = signal<'ACTIVOS' | 'INACTIVOS' | 'TODOS'>('ACTIVOS');
 
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -46,7 +46,7 @@ export class Clientes implements OnInit, OnDestroy {
     'Busca clientes por nombre, DNI o teléfono, y filtra por moneda (soles o dólares).',
     'Presiona "+ Nuevo cliente" para registrar un cliente con su límite de crédito, ciclo de corte/pago y tasas validadas contra los topes del BCRP.',
     'En cada fila verás el límite asignado, el saldo usado (capital pendiente) y el crédito disponible.',
-    'Solo puedes dar de baja a un cliente cuando su saldo deudor sea 0.00. Activa "Mostrar clientes inactivos" si deseas reactivarlo.',
+    'Solo puedes dar de baja a un cliente cuando su saldo deudor sea 0.00. Elige el estado "Inactivos" si deseas reactivarlo.',
   ];
 
   ngOnInit(): void {
@@ -69,8 +69,8 @@ export class Clientes implements OnInit, OnDestroy {
     this.cargar();
   }
 
-  protected alAlternarInactivos(mostrar: boolean): void {
-    this.mostrarInactivos.set(mostrar);
+  protected alFiltrarEstado(valor: string): void {
+    this.estado.set(valor as 'ACTIVOS' | 'INACTIVOS' | 'TODOS');
     this.cargar();
   }
 
@@ -83,7 +83,8 @@ export class Clientes implements OnInit, OnDestroy {
       .listar({
         buscar: this.buscar(),
         moneda: this.moneda(),
-        solo_activos: !this.mostrarInactivos(),
+        solo_activos: this.estado() === 'ACTIVOS',
+        situacion: this.estado() === 'INACTIVOS' ? 'INACTIVO' : undefined,
       })
       .subscribe({
         next: (lista) => {

@@ -52,14 +52,21 @@
         <option value="USD">Dólares (USD)</option>
       </select>
     </div>
+
+    <div class="campo">
+      <label for="fc-estado">
+        Estado
+        <app-ayuda texto="Activos pueden comprar al fiado; los inactivos están dados de baja y puedes reactivarlos." />
+      </label>
+      <select id="fc-estado" [value]="estado()" (change)="alFiltrarEstado($any($event.target).value)">
+        <option value="ACTIVOS">Activos</option>
+        <option value="INACTIVOS">Inactivos</option>
+        <option value="TODOS">Todos</option>
+      </select>
+    </div>
   </div>
 
   <div class="barra-secundaria">
-    <label class="check-inactivos">
-      <input id="fc-inactivos" type="checkbox" [checked]="mostrarInactivos()"
-             (change)="alAlternarInactivos($any($event.target).checked)" />
-      <span>Mostrar clientes inactivos</span>
-    </label>
     <span class="conteo">{{ clientes().length }} {{ clientes().length === 1 ? 'cliente' : 'clientes' }}</span>
   </div>
 

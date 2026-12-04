@@ -46,13 +46,6 @@
   font-size: 14px;
 }
 
-.check-inactivos {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
 .conteo {
   color: var(--fiao-texto-suave);
   font-size: 13px;

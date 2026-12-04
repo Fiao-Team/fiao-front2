@@ -32,7 +32,7 @@ export class Productos implements OnInit, OnDestroy {
   protected readonly categoria = signal('');
   protected readonly moneda = signal<Moneda | ''>('');
   protected readonly formaVenta = signal<FormaVenta | ''>('');
-  protected readonly mostrarInactivos = signal(false);
+  protected readonly estado = signal<'ACTIVOS' | 'INACTIVOS' | 'TODOS'>('ACTIVOS');
 
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -48,7 +48,7 @@ export class Productos implements OnInit, OnDestroy {
     'Usa los filtros para buscar productos por nombre, marca, proveedor, categoría, moneda o modalidad de fiado.',
     'Presiona "+ Nuevo producto" para agregar un artículo indicando precio al contado, precio de lista (fiado) y moneda.',
     'Recuerda que en las ventas al crédito se usa el precio de lista, y cada producto solo se vende a clientes en su misma moneda.',
-    'Puedes dar de baja un producto para ocultarlo de Nueva venta sin perder el historial, y activar "Mostrar inactivos" si deseas reactivarlo.',
+    'Puedes dar de baja un producto para ocultarlo de Nueva venta sin perder el historial, y elegir el estado "Inactivos" si deseas reactivarlo.',
   ];
 
   ngOnInit(): void {
@@ -80,8 +80,8 @@ export class Productos implements OnInit, OnDestroy {
     this.cargar();
   }
 
-  protected alAlternarInactivos(mostrar: boolean): void {
-    this.mostrarInactivos.set(mostrar);
+  protected alFiltrarEstado(valor: string): void {
+    this.estado.set(valor as 'ACTIVOS' | 'INACTIVOS' | 'TODOS');
     this.cargar();
   }
 
@@ -101,7 +101,7 @@ export class Productos implements OnInit, OnDestroy {
         categoria: this.categoria(),
         moneda: this.moneda(),
         forma_venta: this.formaVenta(),
-        solo_activos: !this.mostrarInactivos(),
+        estado: this.estado(),
       })
       .subscribe({
         next: (lista) => {

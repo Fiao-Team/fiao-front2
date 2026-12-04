@@ -129,16 +129,20 @@ describe('Clientes', () => {
     expect(fixture.nativeElement.textContent).toContain('El cliente tiene deuda pendiente');
   });
 
-  it('envía solo_activos=false y moneda al cambiar los filtros', () => {
+  it('filtra solo inactivos o todos, y lo combina con la moneda', () => {
     const fixture = TestBed.createComponent(Clientes);
     fixture.detectChanges();
     http.expectOne(baseUrl).flush([CLIENTES_MOCK[0]]);
     fixture.detectChanges();
 
-    const check: HTMLInputElement = fixture.nativeElement.querySelector('#fc-inactivos');
-    check.checked = true;
-    check.dispatchEvent(new Event('change'));
-    http.expectOne((r) => r.url === baseUrl && r.params.get('solo_activos') === 'false').flush(CLIENTES_MOCK);
+    const estado: HTMLSelectElement = fixture.nativeElement.querySelector('#fc-estado');
+    estado.value = 'INACTIVOS';
+    estado.dispatchEvent(new Event('change'));
+    http.expectOne((r) => r.url === baseUrl && r.params.get('situacion') === 'INACTIVO').flush([CLIENTES_MOCK[1]]);
+
+    estado.value = 'TODOS';
+    estado.dispatchEvent(new Event('change'));
+    http.expectOne((r) => r.url === baseUrl && r.params.get('solo_activos') === 'false' && !r.params.has('situacion')).flush(CLIENTES_MOCK);
 
     const selectMoneda: HTMLSelectElement = fixture.nativeElement.querySelector('#fc-moneda');
     selectMoneda.value = 'USD';

@@ -18,7 +18,7 @@ const CARLOS: PreparacionPago = {
 const COMPROBANTE: Comprobante = {
   pago_id: 3, tienda: 'Bodega Don Pepe', cliente: 'Carlos Mendoza', moneda: 'PEN',
   fecha_pago: '2026-10-04T11:00:00', listado_id: 7, fecha_corte: '2026-09-20', dias_atraso: 8,
-  total: '295.81', mora: '0.33', interes: '10.40', capital: '285.08',
+  total: '295.81', mora: '0.33', interes: '10.40', capital: '285.08', disponible: '532.30',
 };
 
 describe('RegistrarPago', () => {
@@ -107,6 +107,7 @@ describe('RegistrarPago', () => {
     expect(comprobante).toContain('S/ 0.33');
     expect(comprobante).toContain('S/ 10.40');
     expect(comprobante).toContain('S/ 285.08');
+    expect(comprobante).toContain('Nuevo disponible: S/ 532.30');
   });
 
   it('sin atraso muestra "Al día" (Fig. 20) y avisa si hay otro listado pendiente', () => {

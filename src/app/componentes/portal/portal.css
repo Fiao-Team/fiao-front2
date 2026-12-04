@@ -9,6 +9,7 @@
 .resumen-credito > span { display: block; opacity: .9; }
 .resumen-credito > strong { display: block; margin-top: 6px; font-size: clamp(25px, 4vw, 36px); }
 .resumen-credito p { margin: 6px 0 16px; }
+.resumen-credito p.atrasado { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fdecec; color: #b42318; font-weight: 700; }
 .barra-texto, .progreso-texto { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .barra { height: 8px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.28); }
 .barra span { display: block; height: 100%; border-radius: inherit; background: #fff; }

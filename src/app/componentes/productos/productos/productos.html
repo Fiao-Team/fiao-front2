@@ -75,14 +75,21 @@
         <option value="AMBAS">Fin de mes y cuotas</option>
       </select>
     </div>
+
+    <div class="campo">
+      <label for="fp-estado">
+        Estado
+        <app-ayuda texto="Activos se venden; los inactivos están dados de baja y puedes reactivarlos." />
+      </label>
+      <select id="fp-estado" [value]="estado()" (change)="alFiltrarEstado($any($event.target).value)">
+        <option value="ACTIVOS">Activos</option>
+        <option value="INACTIVOS">Inactivos</option>
+        <option value="TODOS">Todos</option>
+      </select>
+    </div>
   </div>
 
   <div class="barra-secundaria">
-    <label class="check-inactivos">
-      <input id="fp-inactivos" type="checkbox" [checked]="mostrarInactivos()"
-             (change)="alAlternarInactivos($any($event.target).checked)" />
-      <span>Mostrar productos inactivos</span>
-    </label>
     <span class="conteo">{{ productos().length }} {{ productos().length === 1 ? 'producto' : 'productos' }}</span>
   </div>
 

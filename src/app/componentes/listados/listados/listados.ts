@@ -31,6 +31,7 @@ export class ListadosPago implements OnInit {
   protected readonly listados = signal<ListadoResumen[]>([]);
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
+  private ultimoPedido = 0;
 
   protected readonly f = { dinero, fecha };
   protected readonly textoEstado = TEXTO_ESTADO;
@@ -63,15 +64,19 @@ export class ListadosPago implements OnInit {
   }
 
   private cargar(periodo: string | null): void {
+    // Si el usuario cambia rápido de filtro, solo vale la respuesta del último pedido.
+    const pedido = ++this.ultimoPedido;
     this.cargando.set(true);
     this.error.set(null);
     this.servicio.listar(periodo, this.estado()).subscribe({
       next: (r) => {
+        if (pedido !== this.ultimoPedido) return;
         this.cargando.set(false);
         this.periodo.set(r.periodo);
         this.listados.set(r.listados);
       },
       error: (e: HttpErrorResponse) => {
+        if (pedido !== this.ultimoPedido) return;
         this.cargando.set(false);
         this.error.set(
           e.status === 0

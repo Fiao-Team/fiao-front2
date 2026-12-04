@@ -82,6 +82,23 @@ describe('ListadosPago', () => {
     expect(fixture.nativeElement.textContent).toContain('No hay listados en este período.');
   });
 
+  it('si cambias rápido de período, una respuesta vieja no reemplaza a la última', () => {
+    const fixture = crear();
+    const periodo = fixture.nativeElement.querySelector('#fl-periodo') as HTMLInputElement;
+    for (const valor of ['2026-08', '2026-09']) {
+      periodo.value = valor;
+      periodo.dispatchEvent(new Event('change'));
+    }
+    const agosto = http.expectOne((r) => r.params.get('periodo') === '2026-08');
+    const septiembre = http.expectOne((r) => r.params.get('periodo') === '2026-09');
+    septiembre.flush({ periodo: '2026-09', listados: [CARLOS] });
+    agosto.flush({ periodo: '2026-08', listados: [] }); // llega tarde
+    fixture.detectChanges();
+
+    expect(periodo.value).toBe('2026-09');
+    expect(fixture.nativeElement.textContent).toContain('Carlos Mendoza');
+  });
+
   it('abre el detalle con el subtotal, el atraso y el total a pagar (Fig. 24)', () => {
     const fixture = crear();
     const el: HTMLElement = fixture.nativeElement;
