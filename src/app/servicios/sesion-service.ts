@@ -37,6 +37,7 @@ export class SesionService {
             nombres: r.nombres,
             tiendaId: r.tienda_id,
             clienteId: r.cliente_id,
+            fechaSimulada: r.fecha_simulada_habilitada,
           };
           guardar(sesion);
           this._sesion.set(sesion);

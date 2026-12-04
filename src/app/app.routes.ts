@@ -12,7 +12,7 @@ import { Tiendas } from './componentes/tiendas/tiendas/tiendas';
 import { NuevaVenta } from './componentes/ventas/nueva-venta/nueva-venta';
 import { PortalCliente } from './componentes/portal/portal';
 import { Reportes } from './componentes/reportes/reportes';
-import { soloRol, soloSinSesion } from './servicios/autenticacion-guard';
+import { soloConFechaSimulada, soloRol, soloSinSesion } from './servicios/autenticacion-guard';
 
 export const routes: Routes = [
   { path: 'login', component: IniciarSesion, canActivate: [soloSinSesion], title: 'Iniciar sesión · Fiao' },
@@ -24,7 +24,12 @@ export const routes: Routes = [
     canActivate: [soloRol('ADMIN_SISTEMA')],
     children: [
       { path: 'tiendas', component: Tiendas, title: 'Tiendas · Fiao' },
-      { path: 'fecha', component: FechaSistemaComponente, title: 'Fecha del sistema · Fiao' },
+      {
+        path: 'fecha',
+        component: FechaSistemaComponente,
+        canActivate: [soloConFechaSimulada],
+        title: 'Fecha del sistema · Fiao',
+      },
       { path: '', redirectTo: 'tiendas', pathMatch: 'full' },
     ],
   },
