@@ -51,6 +51,7 @@ export class MenuLateral {
 
   protected readonly opciones = computed(() => {
     const s = this.sesion.sesion();
-    return s ? MENU_POR_ROL[s.rol] : [];
+    if (!s) return [];
+    return MENU_POR_ROL[s.rol].filter((o) => o.ruta !== '/admin/fecha' || s.fechaSimulada === true);
   });
 }

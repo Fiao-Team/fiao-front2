@@ -22,6 +22,10 @@ export function soloRol(...roles: Rol[]): CanActivateFn {
   };
 }
 
+/** "Fecha del sistema": si la versión no la tiene, lleva a Tiendas. */
+export const soloConFechaSimulada: CanActivateFn = () =>
+  inject(SesionService).sesion()?.fechaSimulada === true || inject(Router).parseUrl('/admin/tiendas');
+
 /** Para la página de login: si ya hay sesión, lleva directo a su inicio. */
 export const soloSinSesion: CanActivateFn = () => {
   const sesion = inject(SesionService);
