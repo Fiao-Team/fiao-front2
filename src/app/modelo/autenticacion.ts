@@ -10,6 +10,7 @@ export interface LoginRespuesta {
   nombres: string;
   tienda_id: number | null;
   cliente_id: number | null;
+  fecha_simulada_habilitada: boolean;
 }
 
 /** Lo que el frontend recuerda de la sesión. */
@@ -19,6 +20,8 @@ export interface Sesion {
   nombres: string;
   tiendaId: number | null;
   clienteId: number | null;
+  /** Solo para mostrar u ocultar "Fecha del sistema"; el backend igual lo valida. */
+  fechaSimulada?: boolean;
 }
 
 /** Pantalla de inicio de cada rol. */
