@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 
-import { EnConstruccion } from './componentes/compartidos/en-construccion/en-construccion';
 import { Layout } from './componentes/compartidos/layout/layout';
 import { IniciarSesion } from './componentes/autenticacion/iniciar-sesion/iniciar-sesion';
 import { Clientes } from './componentes/clientes/clientes/clientes';
@@ -12,15 +11,8 @@ import { FechaSistemaComponente } from './componentes/sistema/fecha-sistema/fech
 import { Tiendas } from './componentes/tiendas/tiendas/tiendas';
 import { NuevaVenta } from './componentes/ventas/nueva-venta/nueva-venta';
 import { PortalCliente } from './componentes/portal/portal';
+import { Reportes } from './componentes/reportes/reportes';
 import { soloRol, soloSinSesion } from './servicios/autenticacion-guard';
-
-/** Crea una ruta provisional (pantalla "En construcción"). */
-const pendiente = (path: string, titulo: string, figura: string) => ({
-  path,
-  component: EnConstruccion,
-  data: { titulo, figura },
-  title: `${titulo} · Fiao`,
-});
 
 export const routes: Routes = [
   { path: 'login', component: IniciarSesion, canActivate: [soloSinSesion], title: 'Iniciar sesión · Fiao' },
@@ -49,7 +41,7 @@ export const routes: Routes = [
       { path: 'nueva-venta', component: NuevaVenta, title: 'Nueva venta · Fiao' },
       { path: 'registrar-pago', component: RegistrarPago, title: 'Registrar pago · Fiao' },
       { path: 'listados', component: ListadosPago, title: 'Listados de pago · Fiao' },
-      pendiente('reportes', 'Reportes', 'las Fig. 25 a 27'),
+      { path: 'reportes', component: Reportes, title: 'Reportes · Fiao' },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },
