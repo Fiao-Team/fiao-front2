@@ -223,10 +223,13 @@ h3 {
 }
 
 @media print {
+  body:has(app-portal-cliente) app-menu-lateral,
+  body:has(app-portal-cliente) app-cabecera,
   body:has(app-reportes) app-menu-lateral,
   body:has(app-reportes) app-cabecera {
     display: none !important;
   }
+  body:has(app-portal-cliente) .contenido,
   body:has(app-reportes) .contenido {
     padding: 0 !important;
   }

@@ -58,6 +58,10 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 
+## Portal del cliente
+
+Las rutas /cliente/inicio, /cliente/mi-cuenta, /cliente/mis-cuotas, /cliente/mis-pagos y /cliente/mis-condiciones muestran el crédito, movimientos, cronogramas, comprobantes y condiciones del cliente autenticado. La API obtiene al cliente desde el token de sesión; la interfaz no decide qué cliente consultar.
+
 ## Reportes
 
 La ruta /negocio/reportes reúne el estado de cuenta de un cliente, las cuentas por cobrar y los clientes en mora. Permite descargar CSV compatible con Excel o imprimir el reporte como PDF. Los totales y atrasos se muestran a partir de los cálculos de la API.
