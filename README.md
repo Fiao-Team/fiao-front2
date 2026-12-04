@@ -64,4 +64,4 @@ Las rutas /cliente/inicio, /cliente/mi-cuenta, /cliente/mis-cuotas, /cliente/mis
 
 ## Reportes
 
-La ruta /negocio/reportes reúne el estado de cuenta de un cliente, las cuentas por cobrar y los clientes en mora. Permite descargar CSV compatible con Excel o imprimir el reporte como PDF. Los totales y atrasos se muestran a partir de los cálculos de la API.
+La ruta /negocio/reportes reúne el estado de cuenta de un cliente, las cuentas por cobrar y los clientes en mora. Permite descargar el reporte en Excel (.xlsx, lo arma el backend) o imprimirlo como PDF. Los totales y atrasos se muestran a partir de los cálculos de la API.

@@ -39,4 +39,5 @@ export interface Comprobante {
   mora: string;
   interes: string;
   capital: string;
+  disponible: string; // límite - saldo deudor después del pago
 }

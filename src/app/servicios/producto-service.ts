@@ -12,6 +12,7 @@ export interface FiltrosProducto {
   moneda?: Moneda | '';
   forma_venta?: FormaVenta | '';
   solo_activos?: boolean;
+  estado?: 'ACTIVOS' | 'INACTIVOS' | 'TODOS';
 }
 
 /** Llamadas a la API de productos (/productos). Solo para ADMIN_NEGOCIO. */
@@ -28,6 +29,7 @@ export class ProductoService {
     if (filtros.moneda) params = params.set('moneda', filtros.moneda);
     if (filtros.forma_venta) params = params.set('forma_venta', filtros.forma_venta);
     if (filtros.solo_activos === false) params = params.set('solo_activos', 'false');
+    if (filtros.estado && filtros.estado !== 'ACTIVOS') params = params.set('estado', filtros.estado);
     return this.http.get<ProductoItem[]>(this.url, { params });
   }
 

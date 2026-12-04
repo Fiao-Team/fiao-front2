@@ -80,17 +80,17 @@ describe('Productos', () => {
     expect(el.querySelector('button[aria-label="Reactivar Licuadora Oster"]')).toBeTruthy();
   });
 
-  it('envía solo_activos=false al activar Mostrar productos inactivos y filtra por moneda', () => {
+  it('filtra por estado Inactivos y lo combina con la moneda', () => {
     const fixture = TestBed.createComponent(Productos);
     fixture.detectChanges();
     http.expectOne(baseUrl).flush([PRODUCTOS_MOCK[0]]);
     fixture.detectChanges();
 
-    const check: HTMLInputElement = fixture.nativeElement.querySelector('#fp-inactivos');
-    check.checked = true;
-    check.dispatchEvent(new Event('change'));
+    const estado: HTMLSelectElement = fixture.nativeElement.querySelector('#fp-estado');
+    estado.value = 'INACTIVOS';
+    estado.dispatchEvent(new Event('change'));
 
-    const reqInact = http.expectOne((r) => r.url === baseUrl && r.params.get('solo_activos') === 'false');
+    const reqInact = http.expectOne((r) => r.url === baseUrl && r.params.get('estado') === 'INACTIVOS');
     reqInact.flush(PRODUCTOS_MOCK);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
@@ -100,7 +100,7 @@ describe('Productos', () => {
     selectMoneda.dispatchEvent(new Event('change'));
 
     const reqUsd = http.expectOne(
-      (r) => r.url === baseUrl && r.params.get('moneda') === 'USD' && r.params.get('solo_activos') === 'false',
+      (r) => r.url === baseUrl && r.params.get('moneda') === 'USD' && r.params.get('estado') === 'INACTIVOS',
     );
     reqUsd.flush([PRODUCTOS_MOCK[1]]);
     fixture.detectChanges();

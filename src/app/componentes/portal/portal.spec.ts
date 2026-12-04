@@ -80,3 +80,38 @@ function cuentaCon(filtro: string): PortalCuenta {
     pendientes_de_corte: [],
   };
 }
+
+describe('PortalCliente · inicio', () => {
+  const INICIO = {
+    cliente_id: 1, nombres_apellidos: 'Rosa Díaz', moneda: 'PEN', deuda_total: '211.69', limite_credito: '500.00',
+    disponible: '288.31', porcentaje_credito_usado: 42, proximo_pago: '2026-10-26', proximo_pago_monto: '74.86',
+    dias_atraso: 18, cuotas_pagadas: 0, cuotas_total: 3, tienda: 'Bodega Don Pepe', direccion_tienda: null, telefono_tienda: null,
+  };
+
+  async function crear(inicio: object) {
+    await TestBed.configureTestingModule({
+      imports: [PortalCliente],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { data: of({ vista: 'inicio' }) } },
+        { provide: PortalService, useValue: { inicio: () => of(inicio) } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PortalCliente);
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent as string;
+  }
+
+  it('con atraso avisa los días en lugar de "Paga hasta" (4.9)', async () => {
+    const texto = await crear(INICIO);
+    expect(texto).toContain('Tienes 18 días de atraso');
+    expect(texto).toContain('venció el 26/10/2026');
+    expect(texto).not.toContain('Paga hasta');
+  });
+
+  it('sin atraso muestra hasta cuándo pagar', async () => {
+    const texto = await crear({ ...INICIO, dias_atraso: 0 });
+    expect(texto).toContain('Paga hasta el 26/10/2026');
+    expect(texto).not.toContain('días de atraso');
+  });
+});

@@ -24,6 +24,8 @@
       <li><span>3.° Capital</span><span>{{ f.dinero(c.moneda, c.capital) }}</span></li>
     </ol>
 
+    <p class="disponible">Nuevo disponible: <strong>{{ f.dinero(c.moneda, c.disponible) }}</strong></p>
+
     <button type="button" class="btn btn-primario ancho no-imprimir" (click)="descargar()">Descargar PDF</button>
   }
 </dialog>

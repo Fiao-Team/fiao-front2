@@ -31,4 +31,16 @@ export class ReporteService {
     if (moneda) params = params.set('moneda', moneda);
     return this.http.get<ClientesEnMoraReporte>(`${this.url}/clientes-en-mora`, { params });
   }
+
+  /** El backend arma el .xlsx con los mismos datos del reporte. */
+  descargarExcel(
+    ruta: 'estado-cuenta' | 'cuentas-por-cobrar' | 'clientes-en-mora',
+    filtros: { clienteId?: number | null; periodo?: string; moneda?: Moneda | '' },
+  ): Observable<Blob> {
+    let params = new HttpParams().set('formato', 'xlsx');
+    if (filtros.clienteId != null) params = params.set('cliente_id', filtros.clienteId);
+    if (filtros.periodo) params = params.set('periodo', filtros.periodo);
+    if (filtros.moneda) params = params.set('moneda', filtros.moneda);
+    return this.http.get(`${this.url}/${ruta}`, { params, responseType: 'blob' });
+  }
 }

@@ -99,6 +99,11 @@ dd {
   font-variant-numeric: tabular-nums;
 }
 
+.disponible {
+  margin: 0 0 16px;
+  color: var(--fiao-verde-oscuro);
+}
+
 .ancho {
   width: 100%;
 }

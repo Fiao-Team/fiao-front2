@@ -13,13 +13,13 @@ import { ComoUsar } from '../compartidos/como-usar/como-usar';
 import { Icono } from '../compartidos/icono/icono';
 
 type TipoReporte = 'estado-cuenta' | 'cuentas-cobrar' | 'clientes-mora';
-type FormatoReporte = 'PDF' | 'CSV';
+type FormatoReporte = 'PDF' | 'XLSX';
 
 const PASOS = [
   'Elige uno de los tres reportes disponibles.',
   'Indica el mes, cliente o moneda que quieres consultar. Los importes y los recargos los calcula el sistema.',
   'Revisa la vista previa antes de exportar.',
-  'Selecciona PDF para imprimir o guardar, o CSV para abrir los datos en una hoja de cálculo.',
+  'Selecciona PDF para imprimir o guardar, o Excel (.xlsx) para trabajar los datos en una hoja de cálculo.',
 ];
 
 /** Reportes del negocio según las Fig. 25 a 27. */
@@ -107,14 +107,29 @@ export class Reportes implements OnInit {
       window.print();
       return;
     }
-    const filas = this.filasCsv();
-    const csv = '\uFEFF' + filas.map((fila) => fila.map((celda) => this.csv(celda)).join(';')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = `fiao-${this.tipo()}-${this.periodo() || 'actual'}.csv`;
-    enlace.click();
-    URL.revokeObjectURL(url);
+    const tipo = this.tipo();
+    const ruta = ({
+      'estado-cuenta': 'estado-cuenta',
+      'cuentas-cobrar': 'cuentas-por-cobrar',
+      'clientes-mora': 'clientes-en-mora',
+    } as const)[tipo];
+    this.reportesApi
+      .descargarExcel(ruta, {
+        clienteId: tipo === 'estado-cuenta' ? this.clienteId() : null,
+        periodo: tipo === 'clientes-mora' ? '' : this.periodo(),
+        moneda: tipo === 'estado-cuenta' ? '' : this.moneda(),
+      })
+      .subscribe({
+        next: (archivo) => {
+          const url = URL.createObjectURL(archivo);
+          const enlace = document.createElement('a');
+          enlace.href = url;
+          enlace.download = `fiao-${ruta}-${this.periodo() || 'actual'}.xlsx`;
+          enlace.click();
+          URL.revokeObjectURL(url);
+        },
+        error: (e: HttpErrorResponse) => this.fallar(e),
+      });
   }
 
   protected errorMensaje(e: HttpErrorResponse): string {
@@ -189,45 +204,5 @@ export class Reportes implements OnInit {
     if (this.tipo() === 'estado-cuenta') return this.estado() !== null;
     if (this.tipo() === 'cuentas-cobrar') return this.cuentas() !== null;
     return this.mora() !== null;
-  }
-
-  private filasCsv(): (string | number)[][] {
-    if (this.tipo() === 'estado-cuenta') {
-      const d = this.estado();
-      return [
-        ['Movimientos del período'],
-        ['Fecha', 'Detalle', 'Forma de pago', 'Monto', 'Días', 'Interés', 'Total', 'Estado', 'Fecha de cancelación'],
-        ...(d?.movimientos.map((m) => [m.fecha, m.detalle, m.forma_pago, m.monto, m.dias, m.interes, m.total, m.estado, m.fecha_cancelacion ?? '']) ?? []),
-        [],
-        ['Listados de pago del período'],
-        ['Fecha pactada', 'Capital', 'Días de atraso', 'Interés compensatorio', 'Mora', 'Estado', 'Fecha de pago'],
-        ...(d?.listados.map((l) => [l.fecha_pago_pactada, l.subtotal, l.dias_atraso, l.interes_comp_atraso, l.interes_mora, l.estado, l.fecha_pago_real ?? '']) ?? []),
-        [],
-        ['Próximo pago', 'Fecha', 'Capital', 'Interés', 'Mora', 'Total'],
-        ...(d ? [['', d.fecha_pago ?? '', d.capital_a_pagar, d.interes_a_pagar, d.mora_a_pagar, d.total_a_pagar]] : []),
-      ];
-    }
-    if (this.tipo() === 'cuentas-cobrar') {
-      const d = this.cuentas();
-      return [
-        [`Saldo calculado al ${d?.fecha_referencia ?? ''}`],
-        ['Cliente', 'Moneda', 'Capital pendiente', 'Interés', 'Mora', 'Total', 'Próxima fecha de pago', 'Estado'],
-        ...(d?.clientes.map((c) => [c.cliente, c.moneda, c.capital_pendiente, c.interes, c.mora, c.total, c.proxima_fecha_pago ?? '', c.situacion]) ?? []),
-        ...(d?.totales.map((t) => [`Total general · ${t.moneda}`, '', t.capital, t.interes, t.mora, t.total, '', '']) ?? []),
-      ];
-    }
-    const d = this.mora();
-    return [
-      ['Listado', 'Cliente', 'Teléfono', 'Fecha de pago pactada', 'Días de atraso', 'Monto vencido', 'Interés compensatorio', 'Mora', 'Total'],
-      ...(d?.clientes.map((c) => [c.listado_id, c.cliente, c.telefono, c.fecha_pago_pactada, c.dias_atraso, c.monto_vencido, c.interes_compensatorio, c.mora, c.total]) ?? []),
-      ...(d?.totales.map((t) => [`Total general · ${t.moneda}`, '', '', '', t.vencido, t.interes_compensatorio, t.mora, t.total]) ?? []),
-    ];
-  }
-
-  private csv(valor: string | number): string {
-    if (typeof valor === 'number') return String(valor);
-    const texto = String(valor ?? '');
-    const segura = /^[\u0000-\u0020\uFEFF]*[=+\-@]/.test(texto) ? `'${texto}` : texto;
-    return `"${segura.replaceAll('"', '""')}"`;
   }
 }

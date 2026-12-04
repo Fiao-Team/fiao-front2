@@ -16,6 +16,7 @@ export interface FiltrosCliente {
   buscar?: string;
   moneda?: Moneda | '';
   solo_activos?: boolean;
+  situacion?: 'INACTIVO';
 }
 
 /** Llamadas a la API de clientes (/clientes). Solo para ADMIN_NEGOCIO. */
@@ -30,6 +31,7 @@ export class ClienteService {
     if (filtros.buscar?.trim()) params = params.set('buscar', filtros.buscar.trim());
     if (filtros.moneda) params = params.set('moneda', filtros.moneda);
     if (filtros.solo_activos === false) params = params.set('solo_activos', 'false');
+    if (filtros.situacion) params = params.set('situacion', filtros.situacion);
     return this.http.get<ClienteItem[]>(this.url, { params });
   }
 

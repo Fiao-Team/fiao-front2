@@ -38,7 +38,11 @@
         <section class="resumen-credito">
           <span>Total por pagar</span>
           <strong>{{ f.dinero(d.moneda, d.proximo_pago_monto) }}</strong>
-          <p>Paga hasta el {{ f.fecha(d.proximo_pago) }}</p>
+          @if (d.dias_atraso > 0) {
+            <p class="atrasado">Tienes {{ d.dias_atraso }} {{ d.dias_atraso === 1 ? 'día' : 'días' }} de atraso · venció el {{ f.fecha(d.proximo_pago) }}</p>
+          } @else if (d.proximo_pago) {
+            <p>Paga hasta el {{ f.fecha(d.proximo_pago) }}</p>
+          }
           <div class="barra-texto">
             <span>Crédito usado ({{ d.porcentaje_credito_usado }}%)</span>
             <b>Te quedan {{ f.dinero(d.moneda, d.disponible) }}</b>
@@ -208,6 +212,7 @@
       <p>Pago registrado el {{ f.fecha(p.fecha_pago) }}</p>
       <p>Fecha pactada: {{ f.fecha(p.fecha_pago_pactada) }} · {{ p.dias_atraso }} {{ p.dias_atraso === 1 ? 'día' : 'días' }} de atraso</p>
       <ul><li>1.º Mora: {{ f.dinero(p.moneda, p.mora) }}</li><li>2.º Interés: {{ f.dinero(p.moneda, p.interes) }}</li><li>3.º Capital: {{ f.dinero(p.moneda, p.capital) }}</li><li>Total: {{ f.dinero(p.moneda, p.total) }}</li></ul>
+      <p>Nuevo disponible: <strong>{{ f.dinero(p.moneda, p.disponible) }}</strong></p>
       <button type="button" class="btn btn-primario ancho no-imprimir" (click)="imprimir()">Descargar PDF</button>
     </section>
   }
