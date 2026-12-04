@@ -1,0 +1,89 @@
+<div class="encabezado-pagina">
+  <div><h1>Reportes</h1><p>Consulta y exporta la información de tu negocio</p></div>
+  <app-como-usar titulo="Reportes" [pasos]="['Elige el reporte que necesitas.', 'Completa los filtros. Los montos, intereses y mora se calculan en el servidor.', 'Revisa los datos y selecciona el formato para exportar.']" />
+</div>
+
+@if (error()) {
+  <div class="aviso aviso-error mensaje-pagina" role="alert"><app-icono nombre="alerta" [tamano]="18" /><span>{{ error() }}</span></div>
+}
+
+<section class="tipos-reporte no-imprimir" aria-label="Tipo de reporte">
+  <button type="button" class="tarjeta opcion-reporte" [class.seleccionado]="tipo() === 'estado-cuenta'" (click)="elegirReporte('estado-cuenta')">
+    <app-icono nombre="paquete" [tamano]="22" />
+    @if (tipo() === 'estado-cuenta') { <span class="seleccion">✓</span> }
+    <strong>Estado de cuenta por cliente</strong><small>Detalle de compras, intereses y pagos de un cliente.</small>
+  </button>
+  <button type="button" class="tarjeta opcion-reporte" [class.seleccionado]="tipo() === 'cuentas-cobrar'" (click)="elegirReporte('cuentas-cobrar')">
+    <app-icono nombre="paquete" [tamano]="22" />
+    @if (tipo() === 'cuentas-cobrar') { <span class="seleccion">✓</span> }
+    <strong>Cuentas por cobrar</strong><small>Cuánto debe cada cliente y cuándo vence.</small>
+  </button>
+  <button type="button" class="tarjeta opcion-reporte" [class.seleccionado]="tipo() === 'clientes-mora'" (click)="elegirReporte('clientes-mora')">
+    <app-icono nombre="paquete" [tamano]="22" />
+    @if (tipo() === 'clientes-mora') { <span class="seleccion">✓</span> }
+    <strong>Clientes en mora</strong><small>Clientes con pagos atrasados y su recargo.</small>
+  </button>
+</section>
+
+<section class="filtros no-imprimir">
+  @if (tipo() !== 'clientes-mora') {
+    <div class="campo"><label for="periodo">Período <app-ayuda texto="Mes de las compras y del saldo incluido en el reporte." /></label><input id="periodo" type="month" [value]="periodo()" (change)="cambiarPeriodo($event)" /></div>
+  }
+  @if (tipo() === 'estado-cuenta') {
+    <div class="campo"><label for="cliente">Cliente <app-ayuda texto="Persona cuyo estado de cuenta quieres revisar." /></label><select id="cliente" [value]="clienteId() ?? ''" (change)="cambiarCliente($event)"><option value="" [selected]="clienteId() === null">Elige un cliente</option>@for (cliente of clientes(); track cliente.cliente_id) { <option [value]="cliente.cliente_id" [selected]="cliente.cliente_id === clienteId()">{{ cliente.nombres_apellidos }}</option> }</select></div>
+  }
+  @if (tipo() !== 'estado-cuenta') {
+    <div class="campo"><label for="moneda">Moneda <app-ayuda texto="Filtra por soles o dólares. Los totales se muestran por separado." /></label><select id="moneda" [value]="moneda()" (change)="cambiarMoneda($event)"><option value="">Todas las monedas</option><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div>
+  }
+  <div class="campo"><label for="formato">Formato <app-ayuda texto="Formato elegido para la exportación del reporte." /></label><select id="formato" [value]="formato()" (change)="cambiarFormato($event)"><option value="PDF">PDF</option><option value="XLSX">Excel (.xlsx)</option></select></div>
+</section>
+
+@if (cargando()) { <article class="tarjeta estado-carga">Preparando reporte…</article> }
+
+@if (!cargando() && estado(); as d) {
+  <article class="tarjeta reporte">
+    <header class="marca-reporte"><div class="marca-fiao"><span class="logo"><app-icono nombre="libro" [tamano]="22" /></span><div><strong>Fiao</strong><small>Tu crédito, en orden</small></div></div><div class="tienda"><strong>{{ d.nombre_tienda }}</strong><span>{{ d.representante }}</span><span>{{ d.direccion_tienda }} · {{ d.telefono_tienda }}</span></div></header>
+    <div class="titulo-reporte"><h2>Estado de cuenta por cliente</h2><span>{{ nombreMes(d.periodo) }}</span></div>
+    <section class="resumen-cliente">
+      <div class="nombre-cliente"><strong>{{ d.cliente.nombres_apellidos }}</strong><span>DNI {{ d.cliente.dni }} · Teléfono {{ d.cliente.telefono }}</span></div>
+      <div class="datos-saldo"><div><span>Límite</span><b>{{ f.dinero(d.cliente.moneda, d.cliente.limite_credito) }}</b></div><div><span>Usado</span><b>{{ f.dinero(d.cliente.moneda, d.cliente.saldo_deudor) }}</b></div><div><span>Disponible</span><b>{{ f.dinero(d.cliente.moneda, d.cliente.disponible) }}</b></div><div><span>Fecha de pago</span><b>{{ f.fecha(d.fecha_pago) }}</b></div></div>
+      <p>Tasa compensatoria: {{ d.cliente.tasa_compensatoria }} % {{ d.cliente.periodo_tasa_comp.toLowerCase() }} {{ d.cliente.tipo_tasa_comp.toLowerCase() }} = TEA {{ f.tasa(d.cliente.tea_comp_porcentaje) }}</p>
+      <p>Tasa moratoria: {{ d.cliente.tasa_moratoria }} % {{ d.cliente.periodo_tasa_mora.toLowerCase() }} {{ d.cliente.tipo_tasa_mora.toLowerCase() }} = TEA {{ f.tasa(d.cliente.tea_mora_porcentaje) }}</p>
+    </section>
+    <h3>Movimientos</h3>
+    @if (d.movimientos.length === 0) { <p class="vacio">No hay movimientos en este período.</p> } @else {
+      <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Fecha</th><th>Detalle</th><th>Forma de pago</th><th class="num">Monto</th><th class="num">Días</th><th class="num">Interés</th><th class="num">Total</th><th>Estado</th><th>Fecha de cancelación</th></tr></thead><tbody>@for (m of d.movimientos; track $index) { <tr><td>{{ f.fecha(m.fecha) }}</td><td>{{ m.detalle }}</td><td>{{ m.forma_pago }}</td><td class="num">{{ f.dinero(d.cliente.moneda, m.monto) }}</td><td class="num">{{ m.dias }}</td><td class="num">{{ f.dinero(d.cliente.moneda, m.interes) }}</td><td class="num">{{ f.dinero(d.cliente.moneda, m.total) }}</td><td>{{ etiquetaSituacion(m.estado) }}</td><td>{{ f.fecha(m.fecha_cancelacion) }}</td></tr> }</tbody></table></div>
+    }
+    <h3>Listados de pago del período</h3>
+    @if (d.listados.length === 0) { <p class="vacio">No hay listados de pago en este período.</p> } @else {
+      <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Fecha pactada</th><th class="num">Capital</th><th class="num">Días de atraso</th><th class="num">Interés compensatorio</th><th class="num">Mora</th><th>Estado</th><th>Fecha de pago</th></tr></thead><tbody>@for (l of d.listados; track l.listado_id) { <tr><td>{{ f.fecha(l.fecha_pago_pactada) }}</td><td class="num">{{ f.dinero(d.cliente.moneda, l.subtotal) }}</td><td class="num">{{ l.dias_atraso }}</td><td class="num">{{ f.dinero(d.cliente.moneda, l.interes_comp_atraso) }}</td><td class="num">{{ f.dinero(d.cliente.moneda, l.interes_mora) }}</td><td>{{ etiquetaSituacion(l.estado) }}</td><td>{{ f.fecha(l.fecha_pago_real) }}</td></tr> }</tbody></table></div>
+    }
+    @if (d.cuotas.length > 0) {
+      <h3>Cuotas</h3><div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Cuota</th><th>Fecha de pago</th><th class="num">Capital</th><th class="num">Interés</th><th class="num">Total</th><th class="num">Saldo</th></tr></thead><tbody>@for (q of d.cuotas; track q.plan_id) { <tr><td>{{ q.numero_cuota }}</td><td>{{ f.fecha(q.fecha_vencimiento) }}</td><td class="num">{{ f.dinero(d.cliente.moneda, q.amortizacion) }}</td><td class="num">{{ f.dinero(d.cliente.moneda, q.interes_compensatorio) }}</td><td class="num">{{ f.dinero(d.cliente.moneda, q.monto_cuota) }}</td><td class="num">{{ f.dinero(d.cliente.moneda, q.saldo_final) }}</td></tr> }</tbody></table></div>
+    }
+    <footer class="total-a-pagar"><div><strong>Total a pagar</strong><span>Próximo pago {{ f.fecha(d.fecha_pago) }}</span><small>Capital {{ f.dinero(d.cliente.moneda, d.capital_a_pagar) }} · Interés {{ f.dinero(d.cliente.moneda, d.interes_a_pagar) }} · Mora {{ f.dinero(d.cliente.moneda, d.mora_a_pagar) }}</small></div><strong>{{ f.dinero(d.cliente.moneda, d.total_a_pagar) }}</strong></footer>
+    <p class="nota-reporte">Los pagos se aplican en orden: mora → interés → capital.</p>
+  </article>
+}
+
+@if (!cargando() && cuentas(); as d) {
+  <article class="tarjeta reporte">
+    <header class="marca-reporte"><div class="marca-fiao"><span class="logo"><app-icono nombre="libro" [tamano]="22" /></span><div><strong>Fiao</strong><small>Tu crédito, en orden</small></div></div><div class="tienda"><strong>{{ d.nombre_tienda }}</strong><span>{{ d.representante }}</span><span>{{ d.direccion_tienda }} · {{ d.telefono_tienda }}</span></div></header>
+    <div class="titulo-reporte"><h2>Cuentas por cobrar</h2><span>{{ nombreMes(d.periodo) }} · Saldo al {{ f.fecha(d.fecha_referencia) }}</span></div>
+    <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Cliente</th><th>Moneda</th><th class="num">Capital pendiente</th><th class="num">Interés</th><th class="num">Mora</th><th class="num">Total</th><th>Próxima fecha de pago</th><th>Estado</th></tr></thead><tbody>@for (c of d.clientes; track c.cliente_id) { <tr><td>{{ c.cliente }}</td><td>{{ c.moneda === 'PEN' ? 'S/' : 'US$' }}</td><td class="num">{{ f.dinero(c.moneda, c.capital_pendiente) }}</td><td class="num">{{ f.dinero(c.moneda, c.interes) }}</td><td class="num">{{ f.dinero(c.moneda, c.mora) }}</td><td class="num">{{ f.dinero(c.moneda, c.total) }}</td><td>{{ f.fecha(c.proxima_fecha_pago) }}</td><td><span class="badge" [class.badge-mora]="c.situacion === 'EN_MORA'" [class.badge-ok]="c.situacion === 'AL_DIA'">{{ etiquetaSituacion(c.situacion) }}</span></td></tr> }</tbody><tfoot>@for (total of d.totales; track total.moneda) { <tr><th>Total general · {{ total.moneda === 'PEN' ? 'Soles' : 'Dólares' }}</th><td></td><th class="num">{{ f.dinero(total.moneda, total.capital) }}</th><th class="num">{{ f.dinero(total.moneda, total.interes) }}</th><th class="num">{{ f.dinero(total.moneda, total.mora) }}</th><th class="num">{{ f.dinero(total.moneda, total.total) }}</th><td></td><td></td></tr> }</tfoot></table></div>
+  </article>
+}
+
+@if (!cargando() && mora(); as d) {
+  <article class="tarjeta reporte">
+    <header class="marca-reporte"><div class="marca-fiao"><span class="logo"><app-icono nombre="libro" [tamano]="22" /></span><div><strong>Fiao</strong><small>Tu crédito, en orden</small></div></div><div class="tienda"><strong>{{ d.nombre_tienda }}</strong><span>{{ d.representante }}</span><span>{{ d.direccion_tienda }} · {{ d.telefono_tienda }}</span></div></header>
+    <div class="titulo-reporte"><h2>Clientes en mora</h2><span>Al {{ f.fecha(d.fecha_referencia) }}</span></div>
+    @if (d.clientes.length === 0) { <p class="vacio">No hay clientes con pagos atrasados.</p> } @else {
+      <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Cliente</th><th>Teléfono</th><th>Fecha de pago pactada</th><th class="num">Días de atraso</th><th class="num">Monto vencido</th><th class="num">Interés compensatorio</th><th class="num">Mora</th><th class="num">Total</th></tr></thead><tbody>@for (c of d.clientes; track c.listado_id) { <tr><td>{{ c.cliente }}</td><td>{{ c.telefono }}</td><td>{{ f.fecha(c.fecha_pago_pactada) }}</td><td class="num atraso">{{ c.dias_atraso }}</td><td class="num">{{ f.dinero(c.moneda, c.monto_vencido) }}</td><td class="num">{{ f.dinero(c.moneda, c.interes_compensatorio) }}</td><td class="num">{{ f.dinero(c.moneda, c.mora) }}</td><td class="num">{{ f.dinero(c.moneda, c.total) }}</td></tr> }</tbody><tfoot>@for (total of d.totales; track total.moneda) { <tr><th>Total general · {{ total.moneda === 'PEN' ? 'Soles' : 'Dólares' }}</th><td colspan="3"></td><th class="num">{{ f.dinero(total.moneda, total.vencido) }}</th><th class="num">{{ f.dinero(total.moneda, total.interes_compensatorio) }}</th><th class="num">{{ f.dinero(total.moneda, total.mora) }}</th><th class="num">{{ f.dinero(total.moneda, total.total) }}</th></tr> }</tfoot></table></div>
+    }
+  </article>
+}
+
+@if (!cargando() && (estado() || cuentas() || mora())) {
+  <button type="button" class="btn btn-primario exportar no-imprimir" (click)="exportar()"><app-icono nombre="descargar" [tamano]="18" /> Exportar {{ tipo() === 'estado-cuenta' ? 'Estado de cuenta' : tipo() === 'cuentas-cobrar' ? 'Cuentas por cobrar' : 'Clientes en mora' }}</button>
+}

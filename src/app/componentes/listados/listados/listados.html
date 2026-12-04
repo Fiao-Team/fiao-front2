@@ -1,0 +1,68 @@
+<div class="encabezado-pagina">
+  <div>
+    <h1>Listados de pago</h1>
+    <p>Cierres generados automáticamente</p>
+  </div>
+  <app-como-usar titulo="Listados de pago" [pasos]="pasos" />
+</div>
+
+@if (error()) {
+  <div class="aviso aviso-error mensaje-pagina" role="alert">
+    <app-icono nombre="alerta" [tamano]="18" />
+    <span>{{ error() }}</span>
+  </div>
+}
+
+<section class="tarjeta lista">
+  <div class="filtros">
+    <div class="campo">
+      <label for="fl-periodo">
+        Período de corte
+        <app-ayuda texto="Elige el mes en que se hizo el corte." />
+      </label>
+      <input id="fl-periodo" type="month" [value]="periodo()"
+             (change)="cambiarPeriodo($any($event.target).value)" />
+    </div>
+    <div class="campo">
+      <label for="fl-estado">
+        Estado
+        <app-ayuda texto="Filtra por situación del listado." />
+      </label>
+      <select id="fl-estado" [value]="estado()" (change)="cambiarEstado($any($event.target).value)">
+        <option value="TODOS">Todos</option>
+        <option value="PENDIENTE">Pendiente</option>
+        <option value="VENCIDO">Vencido</option>
+        <option value="PAGADO">Pagado</option>
+      </select>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <p class="estado-lista">Cargando listados…</p>
+  } @else if (!error() && listados().length === 0) {
+    <p class="estado-lista">No hay listados en este período.</p>
+  }
+
+  <ul>
+    @for (l of listados(); track l.listado_id) {
+      <li>
+        <button type="button" class="fila" (click)="abrir(l)"
+                [attr.aria-label]="'Ver listado de ' + l.cliente">
+          <span class="cliente">
+            <strong>{{ l.cliente }}</strong>
+            <span class="sub">Corte {{ f.fecha(l.fecha_corte) }} · {{ items(l.cantidad_items) }}</span>
+          </span>
+          <span class="monto">
+            <strong>{{ f.dinero(l.moneda, l.total) }}</strong>
+            <span class="badge" [class]="l.estado.toLowerCase()">{{ textoEstado[l.estado] }}</span>
+            @if (l.dias_atraso > 0 && l.estado !== 'PAGADO') {
+              <span class="atraso">Incluye {{ l.dias_atraso }} días de atraso</span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>
+
+<app-listado-detalle-dialogo />
