@@ -187,4 +187,49 @@ describe('ClienteFormularioDialogo', () => {
 
     expect(actualizado?.limite_credito).toBe('800.00');
   });
+
+  it('crea el cliente cuando el límite y las tasas se escriben en las casillas numéricas', () => {
+    const fixture = TestBed.createComponent(ClienteFormularioDialogo);
+    fixture.detectChanges();
+    const comp = fixture.componentInstance;
+
+    comp.abrirCrear();
+    http.expectOne(`${baseUrl}/vista-previa-tasas`).flush({
+      moneda: 'PEN',
+      tea_comp_porcentaje: '30.0000000',
+      tea_mora_porcentaje: '5.0000000',
+      tasa_max_comp_bcrp: '114.1300000',
+      tasa_max_mora_bcrp: '17.1195000',
+      cumple_bcrp: true,
+    });
+    fixture.detectChanges();
+
+    (comp as any).formulario.patchValue({
+      nombres_apellidos: 'Rosa Díaz',
+      dni: '41928653',
+      telefono: '987654321',
+      direccion: 'Jr. Las Flores 215',
+      username: 'rosa',
+      password: 'ClaveSegura123',
+    });
+    // Escritas en la pantalla, estas casillas (type="number") le pasan un número al formulario.
+    const escribir = (id: string, valor: string) => {
+      const casilla = fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
+      casilla.value = valor;
+      casilla.dispatchEvent(new Event('input'));
+    };
+    escribir('c-limite', '500');
+    escribir('c-tcomp-val', '30');
+    escribir('c-tmora-val', '5');
+    expect(typeof (comp as any).formulario.controls.limite_credito.value).toBe('number');
+
+    (comp as any).guardar();
+
+    const req = http.expectOne(baseUrl);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.limite_credito).toBe('500.00');
+    expect(req.request.body.tasa_compensatoria).toBe('30');
+    expect(req.request.body.tasa_moratoria).toBe('5');
+    req.flush({ ...CLIENTE_EXISTENTE, cliente_id: 6 });
+  });
 });

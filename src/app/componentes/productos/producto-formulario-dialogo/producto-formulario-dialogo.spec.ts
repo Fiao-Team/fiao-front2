@@ -119,4 +119,31 @@ describe('ProductoFormularioDialogo', () => {
 
     expect(guardado?.precio_lista).toBe('6.50');
   });
+
+  it('registra el producto cuando los precios se escriben en las casillas numéricas', () => {
+    const fixture = TestBed.createComponent(ProductoFormularioDialogo);
+    fixture.detectChanges();
+    const comp = fixture.componentInstance;
+
+    comp.abrirCrear();
+    fixture.detectChanges();
+    (comp as any).formulario.patchValue({ nombre: 'Arroz Costeño 5 kg' });
+    // Escritas en la pantalla, estas casillas (type="number") le pasan un número al formulario.
+    const escribir = (id: string, valor: string) => {
+      const casilla = fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
+      casilla.value = valor;
+      casilla.dispatchEvent(new Event('input'));
+    };
+    escribir('p-contado', '24');
+    escribir('p-lista', '24.5');
+    expect(typeof (comp as any).formulario.controls.precio_contado.value).toBe('number');
+
+    (comp as any).guardar();
+
+    const req = http.expectOne(baseUrl);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.precio_contado).toBe('24.00');
+    expect(req.request.body.precio_lista).toBe('24.50');
+    req.flush({ ...PRODUCTO_EXISTENTE, producto_id: 11 });
+  });
 });

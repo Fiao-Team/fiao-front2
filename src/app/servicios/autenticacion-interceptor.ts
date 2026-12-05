@@ -21,7 +21,7 @@ export const autenticacionInterceptor: HttpInterceptorFn = (req, next) => {
       const esLogin = req.url.endsWith('/auth/login');
       const cuentaInactiva = error.status === 403 && error.error?.detail === 'Cuenta inactiva';
       if (!esLogin && token && (error.status === 401 || cuentaInactiva)) {
-        sesion.cerrarSesion();
+        sesion.cerrarSesion(cuentaInactiva ? 'inactiva' : undefined);
       }
       return throwError(() => error);
     }),

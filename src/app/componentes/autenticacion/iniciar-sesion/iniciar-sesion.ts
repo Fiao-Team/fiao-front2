@@ -1,12 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { SesionService } from '../../../servicios/sesion-service';
 import { Ayuda } from '../../compartidos/ayuda/ayuda';
 import { ComoUsar } from '../../compartidos/como-usar/como-usar';
 import { Icono } from '../../compartidos/icono/icono';
+
+const CUENTA_INACTIVA = 'Tu cuenta o tu tienda fue desactivada. Consulta con el administrador.';
 
 /** Inicio de sesión (Fig. 1, pseudocódigo 4.2), común a los tres perfiles. */
 @Component({
@@ -18,6 +20,7 @@ import { Icono } from '../../compartidos/icono/icono';
 export class IniciarSesion {
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
 
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
     username: ['', Validators.required],
@@ -26,7 +29,10 @@ export class IniciarSesion {
 
   protected readonly verClave = signal(false);
   protected readonly enviando = signal(false);
-  protected readonly error = signal<string | null>(null);
+  // El interceptor manda aquí con ?motivo=inactiva cuando la API responde "Cuenta inactiva".
+  protected readonly error = signal<string | null>(
+    this.ruta.snapshot.queryParamMap.get('motivo') === 'inactiva' ? CUENTA_INACTIVA : null,
+  );
 
   protected readonly pasos = [
     'Escribe el usuario que te entregó tu tienda o el administrador del sistema.',

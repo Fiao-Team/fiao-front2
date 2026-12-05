@@ -53,10 +53,11 @@ export class SesionService {
     });
   }
 
-  cerrarSesion(): void {
+  /** Con `motivo` el login explica por qué se cerró la sesión (?motivo=inactiva). */
+  cerrarSesion(motivo?: 'inactiva'): void {
     guardar(null);
     this._sesion.set(null);
-    this.router.navigateByUrl('/login');
+    this.router.navigateByUrl(motivo ? `/login?motivo=${motivo}` : '/login');
   }
 
   /** Ruta de inicio que le corresponde al usuario conectado. */

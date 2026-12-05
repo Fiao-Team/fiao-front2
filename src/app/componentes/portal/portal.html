@@ -136,9 +136,9 @@
             <header class="cabecera-cuotas">
               <div class="icono-compra"><app-icono nombre="paquete" [tamano]="22" /></div>
               <div class="datos-compra"><strong>{{ compra.descripcion }}</strong><small>Próxima cuota: {{ f.fecha(compra.fecha_proxima_cuota) }}</small></div>
-              <strong class="saldo">{{ f.dinero(compra.moneda, compra.saldo_pendiente) }}</strong>
+              <strong class="saldo">{{ f.dinero(compra.moneda, proximaCuota(compra)?.monto_cuota ?? compra.saldo_pendiente) }}</strong>
             </header>
-            <div class="progreso-texto"><span>Cuota {{ compra.cuotas_pagadas }} de {{ compra.cuotas_total }}</span><span>{{ compra.porcentaje_pagado }}% pagado</span></div>
+            <div class="progreso-texto"><span>{{ compra.cuotas_pagadas }} de {{ compra.cuotas_total }} cuotas pagadas</span><span>{{ compra.porcentaje_pagado }}% pagado</span></div>
             <div class="barra barra-clara"><span [style.width.%]="compra.porcentaje_pagado"></span></div>
             <button type="button" class="btn btn-secundario ancho" (click)="alternarCronograma(compra.transaccion_id)">
               {{ cronogramaAbierto(compra.transaccion_id) ? 'Ocultar cronograma' : 'Ver cronograma' }}

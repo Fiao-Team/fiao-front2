@@ -9,6 +9,7 @@ import {
   PortalCompraCuotas,
   PortalCondiciones,
   PortalCuenta,
+  PortalCuota,
   PortalInicio,
   PortalItemCuenta,
   PortalMovimientoSinCorte,
@@ -44,7 +45,7 @@ const PASOS: Record<VistaPortal, string[]> = {
   ],
   cuotas: [
     'Cada tarjeta representa una compra que se paga en cuotas.',
-    'Revisa el saldo pendiente y la fecha de tu siguiente cuota.',
+    'Revisa la fecha y el monto de tu siguiente cuota.',
     'Abre el cronograma para ver capital, interés, monto y estado de cada cuota.',
   ],
   pagos: [
@@ -130,6 +131,11 @@ export class PortalCliente implements OnInit {
 
   protected cronogramaAbierto(id: number): boolean {
     return this.cronogramasAbiertos().has(id);
+  }
+
+  /** Cuota pendiente que vence en la fecha de "Próxima cuota". */
+  protected proximaCuota(compra: PortalCompraCuotas): PortalCuota | null {
+    return compra.cuotas.find((q) => q.estado !== 'PAGADA' && q.fecha_vencimiento === compra.fecha_proxima_cuota) ?? null;
   }
 
   protected mes(periodo: string): string {

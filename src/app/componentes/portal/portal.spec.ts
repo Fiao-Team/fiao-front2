@@ -115,3 +115,34 @@ describe('PortalCliente · inicio', () => {
     expect(texto).not.toContain('días de atraso');
   });
 });
+
+describe('PortalCliente · cuotas', () => {
+  const cuota = (numero: number, fecha: string, estado: 'PENDIENTE' | 'PAGADA') => ({
+    plan_id: numero, numero_cuota: numero, fecha_vencimiento: fecha, saldo_inicial: '0.00', interes: '0.00',
+    amortizacion: '0.00', monto_cuota: '62.67', saldo_final: '0.00', estado,
+  });
+
+  it('muestra el monto de la próxima cuota y cuántas cuotas van pagadas', async () => {
+    const compra = {
+      transaccion_id: 7, descripcion: 'Refrigeradora', moneda: 'USD', fecha_proxima_cuota: '2026-12-10',
+      saldo_pendiente: '125.34', cuotas_pagadas: 0, cuotas_total: 2, porcentaje_pagado: 0,
+      cuotas: [cuota(1, '2026-12-10', 'PENDIENTE'), cuota(2, '2027-01-10', 'PENDIENTE')],
+    };
+    await TestBed.configureTestingModule({
+      imports: [PortalCliente],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { data: of({ vista: 'cuotas' }) } },
+        { provide: PortalService, useValue: { cuotas: () => of([compra]) } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PortalCliente);
+    fixture.detectChanges();
+    const texto = fixture.nativeElement.textContent as string;
+
+    expect(texto).toContain('Próxima cuota: 10/12/2026');
+    expect(texto).toContain('US$ 62.67');
+    expect(texto).not.toContain('US$ 125.34');
+    expect(texto).toContain('0 de 2 cuotas pagadas');
+  });
+});
