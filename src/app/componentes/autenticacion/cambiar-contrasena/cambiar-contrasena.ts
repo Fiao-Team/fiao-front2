@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -56,6 +57,11 @@ export class CambiarContrasena {
     `Escribe la contraseña nueva (mínimo ${LARGO_MINIMO} caracteres) y repítela.`,
     'Presiona "Guardar". Desde ahora entrarás con la contraseña nueva.',
   ];
+
+  constructor() {
+    // Si el usuario corrige algún campo, el error del servidor ya no aplica.
+    this.formulario.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.error.set(null));
+  }
 
   abrir(): void {
     this.formulario.reset();
