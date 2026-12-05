@@ -25,6 +25,9 @@ const DNI_REGEX = /^\d{8}$/;
 const TELEFONO_REGEX = /^\d{9}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Texto sin espacios de un campo que puede llegar como texto, número o null. */
+const texto = (valor: unknown): string => String(valor ?? '').trim();
+
 /** Genera una contraseña temporal aleatoria de 10 caracteres. */
 export function generarContrasenaCliente(): string {
   const mayus = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -269,7 +272,8 @@ export class ClienteFormularioDialogo implements OnDestroy {
     if (!TELEFONO_REGEX.test(telefono)) errores['telefono'] = 'Teléfono inválido: debe tener 9 dígitos numéricos.';
     if (direccion.length < 2) errores['direccion'] = 'Ingresa la dirección (mínimo 2 caracteres).';
 
-    if (!v.limite_credito.trim() || !Number.isFinite(limite) || limite <= 0) {
+    // Los <input type="number"> entregan un número (o null si están vacíos), no un texto.
+    if (!texto(v.limite_credito) || !Number.isFinite(limite) || limite <= 0) {
       errores['limite_credito'] = 'Límite de crédito debe ser positivo.';
     }
     if (!Number.isInteger(plazo) || plazo < 1) {
@@ -284,10 +288,10 @@ export class ClienteFormularioDialogo implements OnDestroy {
       errores['dia_pago'] = 'El día de pago debe ser distinto al día de corte.';
     }
 
-    if (!v.tasa_compensatoria.trim() || !Number.isFinite(tasaComp) || tasaComp <= 0) {
+    if (!texto(v.tasa_compensatoria) || !Number.isFinite(tasaComp) || tasaComp <= 0) {
       errores['tasa_compensatoria'] = 'Tasa inválida: debe ser mayor a 0.';
     }
-    if (!v.tasa_moratoria.trim() || !Number.isFinite(tasaMora) || tasaMora < 0) {
+    if (!texto(v.tasa_moratoria) || !Number.isFinite(tasaMora) || tasaMora < 0) {
       errores['tasa_moratoria'] = 'Tasa inválida: no puede ser negativa.';
     }
 
