@@ -9,6 +9,9 @@ import { Ayuda } from '../../compartidos/ayuda/ayuda';
 import { ComoUsar } from '../../compartidos/como-usar/como-usar';
 import { Icono } from '../../compartidos/icono/icono';
 
+/** Texto sin espacios de un campo que puede llegar como texto, número o null. */
+const texto = (valor: unknown): string => String(valor ?? '').trim();
+
 /**
  * Modal para registrar o editar un producto del catálogo (Fig. 8).
  * Valida reglas de precios (contado > 0, lista > 0, lista >= contado) y refleja
@@ -131,11 +134,12 @@ export class ProductoFormularioDialogo {
     if (!unidad) errores['unidad_medida'] = 'Ingresa la unidad de medida.';
     else if (unidad.length > 15) errores['unidad_medida'] = 'Máximo 15 caracteres.';
 
-    if (!v.precio_contado.trim() || !Number.isFinite(contado) || contado <= 0) {
+    // Los <input type="number"> entregan un número (o null si están vacíos), no un texto.
+    if (!texto(v.precio_contado) || !Number.isFinite(contado) || contado <= 0) {
       errores['precio_contado'] = 'El precio al contado debe ser mayor a 0.';
     }
 
-    if (!v.precio_lista.trim() || !Number.isFinite(lista) || lista <= 0) {
+    if (!texto(v.precio_lista) || !Number.isFinite(lista) || lista <= 0) {
       errores['precio_lista'] = 'El precio de lista debe ser mayor a 0.';
     } else if (Number.isFinite(contado) && contado > 0 && lista < contado) {
       errores['precio_lista'] = 'El precio de lista no puede ser menor al precio al contado.';
